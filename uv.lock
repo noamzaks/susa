@@ -566,11 +566,15 @@ name = "susa-libvirt"
 version = "0.1.0"
 source = { editable = "packages/susa-libvirt" }
 dependencies = [
+    { name = "susa-core" },
     { name = "typing-extensions" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "typing-extensions", specifier = ">=4.16.0" }]
+requires-dist = [
+    { name = "susa-core", editable = "packages/susa-core" },
+    { name = "typing-extensions", specifier = ">=4.16.0" },
+]
 
 [[package]]
 name = "susa-workspace"
