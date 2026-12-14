@@ -87,6 +87,7 @@ class LocalHost(Host, Stateless):
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
+            bufsize=0,
             start_new_session=True,
         )
         return LocalProcess(command, process)

@@ -8,7 +8,9 @@ from susa.core.power import Powerable as Powerable
 from susa.core.resource import Resource as Resource
 from susa.core.runner import AsyncProcess as AsyncProcess
 from susa.core.runner import AsyncRunner as AsyncRunner
+from susa.core.runner import ProcessIO as ProcessIO
 from susa.core.runner import Runner as Runner
+from susa.core.serial import SerialAccessible as SerialAccessible
 from susa.core.serializable import JSONLike as JSONLike
 from susa.core.serializable import Serializable as Serializable
 from susa.core.serializable import Stateless as Stateless

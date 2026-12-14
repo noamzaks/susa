@@ -1,9 +1,10 @@
+import io
 from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
 from subprocess import CompletedProcess, TimeoutExpired
-from typing import IO
+from typing import IO, BinaryIO
 
-from typing_extensions import override
+from typing_extensions import Buffer, override
 
 
 class Runner(ABC):
@@ -76,3 +77,41 @@ class AsyncRunner(Runner):
         self, command: str, timeout: float | None = None
     ) -> CompletedProcess[bytes]:
         return self.start(command).complete(timeout)
+
+
+class ProcessIO(io.RawIOBase, BinaryIO):
+    def __init__(self, process: AsyncProcess) -> None:
+        self._process = process
+
+    @override
+    def readable(self) -> bool:
+        return True
+
+    @override
+    def writable(self) -> bool:
+        return True
+
+    @override
+    def fileno(self) -> int:
+        return self._process.stdout.fileno()
+
+    @override
+    def readinto(self, buffer: Buffer) -> int:
+        view = memoryview(buffer).cast("B")
+        data = self._process.stdout.read(len(view))
+        view[: len(data)] = data
+        return len(data)
+
+    @override
+    def write(self, data: Buffer) -> int:
+        written = self._process.stdin.write(data)
+        self._process.stdin.flush()
+        return written
+
+    @override
+    def close(self) -> None:
+        if self.closed:
+            return
+
+        self._process.kill_and_complete()
+        super().close()

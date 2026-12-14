@@ -1,5 +1,5 @@
 FROM registry.fedoraproject.org/fedora:45
-RUN dnf install -y --setopt=install_weak_deps=False systemd libvirt-daemon-qemu libvirt-client tcpdump openssh-clients sshpass && dnf clean all
+RUN dnf install -y --setopt=install_weak_deps=False systemd libvirt-daemon-qemu libvirt-client tcpdump openssh-clients sshpass util-linux-script && dnf clean all
 COPY qemu.conf /etc/libvirt/
 HEALTHCHECK --interval=1s CMD virsh -c qemu:///system version
 CMD ["/sbin/init"]

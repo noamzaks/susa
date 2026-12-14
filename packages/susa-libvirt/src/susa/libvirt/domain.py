@@ -1,3 +1,4 @@
+import shlex
 import time
 import uuid
 from collections.abc import Sequence
@@ -7,12 +8,16 @@ from typing_extensions import override
 from susa.core.keyboard import Key, KeyPressable
 from susa.core.power import Powerable
 from susa.core.resource import Resource
+from susa.core.runner import ProcessIO
+from susa.core.serial import SerialAccessible
 from susa.core.snapshot import Snapshottable
 from susa.libvirt._entity import Entity as _Entity
 from susa.libvirt.snapshot import Snapshot
 
 
-class Domain(_Entity, Resource, KeyPressable, Snapshottable, Powerable):
+class Domain(
+    _Entity, Resource, KeyPressable, Snapshottable, Powerable, SerialAccessible
+):
     @property
     def exists(self) -> bool:
         return self._name in self._virsh("list", "--all", "--name").splitlines()
@@ -68,6 +73,31 @@ class Domain(_Entity, Resource, KeyPressable, Snapshottable, Powerable):
             uri=self.uri,
             host=self.host,
             _domain=self._name,
+        )
+
+    @override
+    def serial(self) -> ProcessIO:
+        return ProcessIO(
+            self.host.start(
+                shlex.join(
+                    [
+                        "script",
+                        "-qfec",
+                        shlex.join(
+                            [
+                                "virsh",
+                                "-q",
+                                "-c",
+                                self.uri,
+                                "console",
+                                "--force",
+                                self._name,
+                            ]
+                        ),
+                        "/dev/null",
+                    ]
+                )
+            )
         )
 
     def _undefine(self) -> None:
