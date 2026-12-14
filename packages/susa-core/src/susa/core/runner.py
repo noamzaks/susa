@@ -1,10 +1,12 @@
 import io
 from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
-from subprocess import CompletedProcess, TimeoutExpired
+from subprocess import CalledProcessError, CompletedProcess, TimeoutExpired
 from typing import IO, BinaryIO
 
 from typing_extensions import Buffer, override
+
+from susa.core.stream import StreamEndedError, read_until
 
 
 class Runner(ABC):
@@ -66,6 +68,18 @@ class AsyncProcess(ABC):
     def kill_and_complete(self) -> CompletedProcess[bytes]:
         self.kill()
         return self.complete()
+
+
+def process_wait_until(
+    process: AsyncProcess, expected: bytes, timeout: float | None = None
+) -> bytes:
+    try:
+        return read_until(process.stdout, expected, timeout)
+    except StreamEndedError as error:
+        stderr = process.stderr.read()
+        raise CalledProcessError(
+            process.wait(), process.command, error.received, stderr
+        ) from error
 
 
 class AsyncRunner(Runner):

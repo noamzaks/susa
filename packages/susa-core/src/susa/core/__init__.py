@@ -10,12 +10,16 @@ from susa.core.runner import AsyncProcess as AsyncProcess
 from susa.core.runner import AsyncRunner as AsyncRunner
 from susa.core.runner import ProcessIO as ProcessIO
 from susa.core.runner import Runner as Runner
+from susa.core.runner import process_wait_until as process_wait_until
 from susa.core.serial import SerialAccessible as SerialAccessible
 from susa.core.serializable import JSONLike as JSONLike
 from susa.core.serializable import Serializable as Serializable
 from susa.core.serializable import Stateless as Stateless
 from susa.core.snapshot import Snapshot as Snapshot
 from susa.core.snapshot import Snapshottable as Snapshottable
+from susa.core.sniff import Sniffable as Sniffable
+from susa.core.stream import StreamEndedError as StreamEndedError
+from susa.core.stream import read_until as read_until
 from susa.core.transferrer import Transferrer as Transferrer
 from susa.core.variable import EnvironmentVariable as EnvironmentVariable
 from susa.core.variable import ObjectEnvironmentVariable as ObjectEnvironmentVariable
