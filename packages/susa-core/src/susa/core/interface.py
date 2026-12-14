@@ -34,3 +34,11 @@ class Addressable(ABC):
     @property
     @abstractmethod
     def interfaces(self) -> list[Interface]: ...
+
+    @property
+    def ip(self) -> str:
+        ips = [
+            interface.ip for interface in self.interfaces if interface.ip is not None
+        ]
+        assert ips
+        return ips[0]
