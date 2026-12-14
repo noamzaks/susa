@@ -29,10 +29,10 @@ class Entity(Serializable):
     def _virsh(self, *args: str) -> str:
         return self.host.check(shlex.join(["virsh", "-c", self.uri, *args])).decode()
 
-    def _virsh_with_xml(self, command: str) -> None:
+    def _virsh_with_xml(self, *args: str) -> None:
         with self.host.temporary_path(f"{self._tree.tag}.xml") as xml:
             self.host.upload_bytes(self.xml.encode(), xml)
-            self._virsh(command, xml)
+            self._virsh(*args, xml)
 
     @override
     def __getstate__(self) -> JSONLike:

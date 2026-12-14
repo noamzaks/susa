@@ -1,14 +1,17 @@
 import time
+import uuid
 from collections.abc import Sequence
 
 from typing_extensions import override
 
 from susa.core.keyboard import Key, KeyPressable
 from susa.core.resource import Resource
+from susa.core.snapshot import Snapshottable
 from susa.libvirt._entity import Entity as _Entity
+from susa.libvirt.snapshot import Snapshot
 
 
-class Domain(_Entity, Resource, KeyPressable):
+class Domain(_Entity, Resource, KeyPressable, Snapshottable):
     @property
     def exists(self) -> bool:
         return self._name in self._virsh("list", "--all", "--name").splitlines()
@@ -42,5 +45,14 @@ class Domain(_Entity, Resource, KeyPressable):
 
         time.sleep(hold_time)
 
+    @override
+    def snapshot(self) -> Snapshot:
+        return Snapshot(
+            xml=f"<domainsnapshot><name>{uuid.uuid4()}</name></domainsnapshot>",
+            uri=self.uri,
+            host=self.host,
+            _domain=self._name,
+        )
+
     def _undefine(self) -> None:
-        self._virsh("undefine", "--nvram", self._name)
+        self._virsh("undefine", "--nvram", "--snapshots-metadata", self._name)

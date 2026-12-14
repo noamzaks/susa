@@ -11,6 +11,8 @@ from susa.core.runner import Runner as Runner
 from susa.core.serializable import JSONLike as JSONLike
 from susa.core.serializable import Serializable as Serializable
 from susa.core.serializable import Stateless as Stateless
+from susa.core.snapshot import Snapshot as Snapshot
+from susa.core.snapshot import Snapshottable as Snapshottable
 from susa.core.transferrer import Transferrer as Transferrer
 from susa.core.variable import EnvironmentVariable as EnvironmentVariable
 from susa.core.variable import ObjectEnvironmentVariable as ObjectEnvironmentVariable
