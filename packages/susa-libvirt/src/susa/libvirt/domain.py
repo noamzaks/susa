@@ -1,10 +1,14 @@
+import time
+from collections.abc import Sequence
+
 from typing_extensions import override
 
+from susa.core.keyboard import Key, KeyPressable
 from susa.core.resource import Resource
 from susa.libvirt._entity import Entity as _Entity
 
 
-class Domain(_Entity, Resource):
+class Domain(_Entity, Resource, KeyPressable):
     @property
     def exists(self) -> bool:
         return self._name in self._virsh("list", "--all", "--name").splitlines()
@@ -23,6 +27,20 @@ class Domain(_Entity, Resource):
     def destroy(self) -> None:
         self._virsh("destroy", self._name)
         self._undefine()
+
+    @override
+    def press(self, keys: Sequence[Key], hold_time: float = 0.1) -> None:
+        self._virsh(
+            "send-key",
+            self._name,
+            "--codeset",
+            "linux",
+            "--holdtime",
+            str(round(hold_time * 1000)),
+            *[str(key.value) for key in keys],
+        )
+
+        time.sleep(hold_time)
 
     def _undefine(self) -> None:
         self._virsh("undefine", "--nvram", self._name)

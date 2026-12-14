@@ -2,6 +2,8 @@ from susa.core.deadline import Deadline as Deadline
 from susa.core.host import HOST as HOST
 from susa.core.host import Host as Host
 from susa.core.host import LocalHost as LocalHost
+from susa.core.keyboard import Key as Key
+from susa.core.keyboard import KeyPressable as KeyPressable
 from susa.core.resource import Resource as Resource
 from susa.core.runner import AsyncProcess as AsyncProcess
 from susa.core.runner import AsyncRunner as AsyncRunner
