@@ -1,3 +1,4 @@
+from susa.core.deadline import Deadline as Deadline
 from susa.core.host import HOST as HOST
 from susa.core.host import Host as Host
 from susa.core.host import LocalHost as LocalHost

@@ -2,7 +2,7 @@
 name = "susa-workspace"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["susa-core", "susa-libvirt"]
+dependencies = ["susa-container", "susa-core", "susa-libvirt"]
 
 [tool.uv]
 package = false
@@ -11,6 +11,7 @@ package = false
 members = ["packages/*"]
 
 [tool.uv.sources]
+susa-container = { workspace = true }
 susa-core = { workspace = true }
 susa-libvirt = { workspace = true }
 
@@ -18,7 +19,11 @@ susa-libvirt = { workspace = true }
 strict = true
 files = ["packages/*/src"]
 explicit_package_bases = true
-mypy_path = ["packages/susa-core/src", "packages/susa-libvirt/src"]
+mypy_path = [
+    "packages/susa-container/src",
+    "packages/susa-core/src",
+    "packages/susa-libvirt/src",
+]
 enable_error_code = ["explicit-override"]
 follow_untyped_imports = true
 

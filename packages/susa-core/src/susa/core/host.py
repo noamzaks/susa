@@ -1,12 +1,13 @@
 import os
+import shlex
 import shutil
 import signal
 import stat
 import subprocess
 import tempfile
-from abc import ABC, abstractmethod
+from abc import ABC
 from collections.abc import Generator
-from contextlib import AbstractContextManager, contextmanager
+from contextlib import contextmanager
 from pathlib import Path
 from typing import IO
 
@@ -19,8 +20,14 @@ from susa.core.variable import ObjectEnvironmentVariable
 
 
 class Host(AsyncRunner, Transferrer, Serializable, ABC):
-    @abstractmethod
-    def temporary_path(self, name: str) -> AbstractContextManager[str]: ...
+    @contextmanager
+    def temporary_path(self, name: str) -> Generator[str, None, None]:
+        directory = self.check("mktemp -d").decode().strip()
+        try:
+            self.check(shlex.join(["chmod", "a+x", directory]))
+            yield f"{directory}/{name}"
+        finally:
+            self.check(shlex.join(["rm", "-rf", directory]))
 
 
 class LocalProcess(AsyncProcess):
