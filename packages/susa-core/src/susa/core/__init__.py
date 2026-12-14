@@ -1,6 +1,14 @@
+from susa.core.host import HOST as HOST
+from susa.core.host import Host as Host
+from susa.core.host import LocalHost as LocalHost
 from susa.core.resource import Resource as Resource
+from susa.core.runner import AsyncProcess as AsyncProcess
+from susa.core.runner import AsyncRunner as AsyncRunner
+from susa.core.runner import Runner as Runner
 from susa.core.serializable import JSONLike as JSONLike
 from susa.core.serializable import Serializable as Serializable
+from susa.core.serializable import Stateless as Stateless
+from susa.core.transferrer import Transferrer as Transferrer
 from susa.core.variable import EnvironmentVariable as EnvironmentVariable
 from susa.core.variable import ObjectEnvironmentVariable as ObjectEnvironmentVariable
 from susa.core.variable import TextEnvironmentVariable as TextEnvironmentVariable

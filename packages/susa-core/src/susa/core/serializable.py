@@ -42,3 +42,13 @@ class Serializable(ABC):
     @staticmethod
     def loads(state: str) -> "Serializable":
         return Serializable.load(json.loads(state))
+
+
+class Stateless(Serializable):
+    @override
+    def __getstate__(self) -> JSONLike:
+        return None
+
+    @override
+    def __setstate__(self, state: JSONLike) -> None:
+        assert state is None

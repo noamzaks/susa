@@ -1,15 +1,17 @@
-import subprocess
-import tempfile
+import dataclasses
+import shlex
 from dataclasses import dataclass
 from functools import cached_property
-from pathlib import Path
 from xml.etree import ElementTree as ET
+
+from susa.core.host import HOST, Host
 
 
 @dataclass(frozen=True)
 class Entity:
     xml: str
     uri: str
+    host: Host = dataclasses.field(default_factory=HOST.get)
 
     @cached_property
     def _tree(self) -> ET.Element:
@@ -21,20 +23,10 @@ class Entity:
         assert element is not None and element.text is not None
         return element.text
 
-    def _virsh(self, *args: str | Path) -> str:
-        r = subprocess.run(
-            ["virsh", "-c", self.uri, *args],
-            text=True,
-            capture_output=True,
-            check=False,
-        )
-
-        r.check_returncode()
-
-        return r.stdout
+    def _virsh(self, *args: str) -> str:
+        return self.host.check(shlex.join(["virsh", "-c", self.uri, *args])).decode()
 
     def _virsh_with_xml(self, command: str) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            xml = Path(directory) / f"{self._tree.tag}.xml"
-            xml.write_text(self.xml)
+        with self.host.temporary_path(f"{self._tree.tag}.xml") as xml:
+            self.host.upload_bytes(self.xml.encode(), xml)
             self._virsh(command, xml)

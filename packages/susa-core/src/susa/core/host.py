@@ -1,0 +1,104 @@
+import os
+import shutil
+import signal
+import stat
+import subprocess
+import tempfile
+from abc import ABC, abstractmethod
+from collections.abc import Generator
+from contextlib import AbstractContextManager, contextmanager
+from pathlib import Path
+from typing import IO
+
+from typing_extensions import override
+
+from susa.core.runner import AsyncProcess, AsyncRunner
+from susa.core.serializable import Serializable, Stateless
+from susa.core.transferrer import Transferrer
+from susa.core.variable import ObjectEnvironmentVariable
+
+
+class Host(AsyncRunner, Transferrer, Serializable, ABC):
+    @abstractmethod
+    def temporary_path(self, name: str) -> AbstractContextManager[str]: ...
+
+
+class LocalProcess(AsyncProcess):
+    def __init__(self, command: str, process: subprocess.Popen[bytes]) -> None:
+        self._command = command
+        self._process = process
+
+    @property
+    @override
+    def command(self) -> str:
+        return self._command
+
+    @property
+    @override
+    def stdin(self) -> IO[bytes]:
+        assert self._process.stdin is not None
+        return self._process.stdin
+
+    @property
+    @override
+    def stdout(self) -> IO[bytes]:
+        assert self._process.stdout is not None
+        return self._process.stdout
+
+    @property
+    @override
+    def stderr(self) -> IO[bytes]:
+        assert self._process.stderr is not None
+        return self._process.stderr
+
+    @override
+    def poll(self) -> int | None:
+        return self._process.poll()
+
+    @override
+    def wait(self, timeout: float | None = None) -> int:
+        return self._process.wait(timeout)
+
+    @override
+    def kill(self) -> None:
+        if self._process.returncode is None:
+            os.killpg(self._process.pid, signal.SIGKILL)
+
+
+class LocalHost(Host, Stateless):
+    @override
+    def start(self, command: str) -> AsyncProcess:
+        process = subprocess.Popen(
+            [
+                "setpriv",
+                "--pdeathsig",
+                "KILL",
+                "sh",
+                "-c",
+                command,
+            ],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            start_new_session=True,
+        )
+        return LocalProcess(command, process)
+
+    @override
+    def upload(self, local: Path, remote: str, timeout: float | None = None) -> None:
+        shutil.copyfile(local, remote)
+
+    @override
+    def download(self, remote: str, local: Path, timeout: float | None = None) -> None:
+        shutil.copyfile(remote, local)
+
+    @override
+    @contextmanager
+    def temporary_path(self, name: str) -> Generator[str, None, None]:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            path.chmod(path.stat().st_mode | stat.S_IXGRP | stat.S_IXOTH)
+            yield str(path / name)
+
+
+HOST = ObjectEnvironmentVariable[Host]("SUSA_HOST", default=LocalHost())
