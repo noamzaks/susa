@@ -5,13 +5,14 @@ from collections.abc import Sequence
 from typing_extensions import override
 
 from susa.core.keyboard import Key, KeyPressable
+from susa.core.power import Powerable
 from susa.core.resource import Resource
 from susa.core.snapshot import Snapshottable
 from susa.libvirt._entity import Entity as _Entity
 from susa.libvirt.snapshot import Snapshot
 
 
-class Domain(_Entity, Resource, KeyPressable, Snapshottable):
+class Domain(_Entity, Resource, KeyPressable, Snapshottable, Powerable):
     @property
     def exists(self) -> bool:
         return self._name in self._virsh("list", "--all", "--name").splitlines()
@@ -21,15 +22,30 @@ class Domain(_Entity, Resource, KeyPressable, Snapshottable):
         self._virsh_with_xml("define")
 
         try:
-            self._virsh("start", self._name)
+            self.power_on()
         except BaseException:
             self._undefine()
             raise
 
     @override
     def destroy(self) -> None:
-        self._virsh("destroy", self._name)
+        if self.is_powered_on:
+            self.power_off()
+
         self._undefine()
+
+    @property
+    @override
+    def is_powered_on(self) -> bool:
+        return self._name in self._virsh("list", "--name").splitlines()
+
+    @override
+    def power_on(self) -> None:
+        self._virsh("start", self._name)
+
+    @override
+    def power_off(self) -> None:
+        self._virsh("destroy", self._name)
 
     @override
     def press(self, keys: Sequence[Key], hold_time: float = 0.1) -> None:
