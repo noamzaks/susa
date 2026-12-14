@@ -43,6 +43,14 @@ class Network(_Entity, Resource, Sniffable):
 
         return sniffer
 
+    @cached_property
+    def ips(self) -> dict[str, str]:
+        return {
+            host.attrib["mac"].lower(): host.attrib["ip"]
+            for host in self._tree.iterfind("ip/dhcp/host")
+            if "mac" in host.attrib
+        }
+
     @override
     def __getstate__(self) -> JSONLike:
         state = super().__getstate__()

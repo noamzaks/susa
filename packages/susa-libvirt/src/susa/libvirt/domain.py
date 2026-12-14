@@ -2,9 +2,11 @@ import shlex
 import time
 import uuid
 from collections.abc import Sequence
+from xml.etree import ElementTree as ET
 
 from typing_extensions import override
 
+from susa.core.interface import Addressable, BasicInterface, Interface
 from susa.core.keyboard import Key, KeyPressable
 from susa.core.power import Powerable
 from susa.core.resource import Resource
@@ -12,11 +14,18 @@ from susa.core.runner import ProcessIO
 from susa.core.serial import SerialAccessible
 from susa.core.snapshot import Snapshottable
 from susa.libvirt._entity import Entity as _Entity
+from susa.libvirt.network import Network
 from susa.libvirt.snapshot import Snapshot
 
 
 class Domain(
-    _Entity, Resource, KeyPressable, Snapshottable, Powerable, SerialAccessible
+    _Entity,
+    Resource,
+    KeyPressable,
+    Snapshottable,
+    Powerable,
+    SerialAccessible,
+    Addressable,
 ):
     @property
     def exists(self) -> bool:
@@ -99,6 +108,30 @@ class Domain(
                 )
             )
         )
+
+    @property
+    @override
+    def interfaces(self) -> list[Interface]:
+        return [
+            self._interface(element)
+            for element in self._tree.iterfind("devices/interface")
+        ]
+
+    def _interface(self, element: ET.Element) -> Interface:
+        mac = element.find("mac")
+        assert mac is not None
+        address = mac.attrib["address"].lower()
+
+        source = element.find("source")
+        if element.get("type") != "network" or source is None:
+            return BasicInterface(_mac=address, _ip=None)
+
+        network = Network(
+            xml=self._virsh("net-dumpxml", source.attrib["network"]),
+            uri=self.uri,
+            host=self.host,
+        )
+        return BasicInterface(_mac=address, _ip=network.ips.get(address))
 
     def _undefine(self) -> None:
         self._virsh("undefine", "--nvram", "--snapshots-metadata", self._name)

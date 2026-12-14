@@ -2,6 +2,9 @@ from susa.core.deadline import Deadline as Deadline
 from susa.core.host import HOST as HOST
 from susa.core.host import Host as Host
 from susa.core.host import LocalHost as LocalHost
+from susa.core.interface import Addressable as Addressable
+from susa.core.interface import BasicInterface as BasicInterface
+from susa.core.interface import Interface as Interface
 from susa.core.keyboard import Key as Key
 from susa.core.keyboard import KeyPressable as KeyPressable
 from susa.core.power import Powerable as Powerable
