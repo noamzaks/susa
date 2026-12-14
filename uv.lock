@@ -11,6 +11,7 @@ members = [
     "susa-container",
     "susa-core",
     "susa-libvirt",
+    "susa-ssh",
     "susa-workspace",
 ]
 
@@ -593,6 +594,21 @@ requires-dist = [
 ]
 
 [[package]]
+name = "susa-ssh"
+version = "0.1.0"
+source = { editable = "packages/susa-ssh" }
+dependencies = [
+    { name = "susa-core" },
+    { name = "typing-extensions" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "susa-core", editable = "packages/susa-core" },
+    { name = "typing-extensions", specifier = ">=4.16.0" },
+]
+
+[[package]]
 name = "susa-workspace"
 version = "0.1.0"
 source = { virtual = "." }
@@ -600,6 +616,7 @@ dependencies = [
     { name = "susa-container" },
     { name = "susa-core" },
     { name = "susa-libvirt" },
+    { name = "susa-ssh" },
 ]
 
 [package.dev-dependencies]
@@ -617,6 +634,7 @@ requires-dist = [
     { name = "susa-container", editable = "packages/susa-container" },
     { name = "susa-core", editable = "packages/susa-core" },
     { name = "susa-libvirt", editable = "packages/susa-libvirt" },
+    { name = "susa-ssh", editable = "packages/susa-ssh" },
 ]
 
 [package.metadata.requires-dev]
