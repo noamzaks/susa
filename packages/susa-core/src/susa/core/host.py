@@ -20,6 +20,11 @@ from susa.core.variable import ObjectEnvironmentVariable
 
 
 class Host(AsyncRunner, Transferrer, Serializable, ABC):
+    @property
+    def state_dir(self) -> str:
+        command = 'echo "${XDG_STATE_HOME:-$HOME/.local/state}/susa"'
+        return self.check(command).decode().strip()
+
     @contextmanager
     def temporary_path(self, name: str) -> Generator[str, None, None]:
         directory = self.check("mktemp -d").decode().strip()

@@ -1,10 +1,10 @@
-import os
 from pathlib import Path
+
+from susa.core.host import LocalHost
 
 
 def state_dir() -> Path:
-    state = os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state"
-    result = Path(state) / "susa"
+    result = Path(LocalHost().state_dir)
     result.mkdir(parents=True, exist_ok=True)
     return result
 

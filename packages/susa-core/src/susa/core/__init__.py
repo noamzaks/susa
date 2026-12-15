@@ -27,6 +27,7 @@ from susa.core.stream import StreamEndedError as StreamEndedError
 from susa.core.stream import StreamTimeoutError as StreamTimeoutError
 from susa.core.stream import interact as interact
 from susa.core.stream import read_until as read_until
+from susa.core.subnet import SubnetReservation as SubnetReservation
 from susa.core.transferrer import Transferrer as Transferrer
 from susa.core.variable import EnvironmentVariable as EnvironmentVariable
 from susa.core.variable import ObjectEnvironmentVariable as ObjectEnvironmentVariable
