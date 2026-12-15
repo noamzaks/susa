@@ -15,3 +15,10 @@ class Deadline:
             raise TimeoutError(f"The deadline of {self._timeout} seconds passed")
 
         return remaining
+
+    def sleep(self, duration: float) -> None:
+        remaining = self.remaining()
+        if remaining is not None:
+            duration = min(duration, remaining)
+
+        time.sleep(duration)

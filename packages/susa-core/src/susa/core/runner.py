@@ -9,6 +9,12 @@ from typing_extensions import Buffer, override
 from susa.core.stream import StreamEndedError, read_until
 
 
+class RunnerError(Exception):
+    def __init__(self, command: str) -> None:
+        super().__init__(f"Could not run {command!r}")
+        self.command = command
+
+
 class Runner(ABC):
     @abstractmethod
     def run(

@@ -14,6 +14,7 @@ from susa.core.runner import ProcessIO
 from susa.core.serial import SerialAccessible
 from susa.core.snapshot import Snapshottable
 from susa.libvirt._entity import Entity as _Entity
+from susa.libvirt._guest_agent import GuestAgent
 from susa.libvirt.network import Network
 from susa.libvirt.snapshot import Snapshot
 
@@ -30,6 +31,10 @@ class Domain(
     @property
     def exists(self) -> bool:
         return self._name in self._virsh("list", "--all", "--name").splitlines()
+
+    @property
+    def guest_agent(self) -> GuestAgent:
+        return GuestAgent(uri=self.uri, name=self._name, host=self.host)
 
     @override
     def create(self) -> None:

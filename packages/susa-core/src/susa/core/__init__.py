@@ -13,6 +13,7 @@ from susa.core.runner import AsyncProcess as AsyncProcess
 from susa.core.runner import AsyncRunner as AsyncRunner
 from susa.core.runner import ProcessIO as ProcessIO
 from susa.core.runner import Runner as Runner
+from susa.core.runner import RunnerError as RunnerError
 from susa.core.runner import process_wait_until as process_wait_until
 from susa.core.serial import SerialAccessible as SerialAccessible
 from susa.core.serializable import JSONLike as JSONLike
