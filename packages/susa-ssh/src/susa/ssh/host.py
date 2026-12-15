@@ -1,7 +1,9 @@
+import logging
 import shlex
 from contextlib import ExitStack
 from dataclasses import dataclass, field
 from pathlib import Path
+from subprocess import CalledProcessError
 from typing import Final, Literal
 
 from typing_extensions import override
@@ -31,22 +33,15 @@ class SSHHost(Host, Resource):
 
     @override
     def create(self) -> None:
-        with ExitStack() as stack:
-            control_path = stack.enter_context(self.host.temporary_path("ssh"))
-            process = self.host.start(
-                self._command(
-                    "ssh",
-                    "-M",
-                    f"-oControlPath={control_path}",
-                    self._destination,
-                    "echo ready; cat",
-                )
-            )
-            stack.callback(process.kill_and_complete)
-            process_wait_until(process, b"ready", self.setup_timeout)
+        deadline = Deadline(self.setup_timeout)
 
-            self._control_path = control_path
-            self._stack = stack.pop_all()
+        while True:
+            try:
+                self._start_master(deadline.remaining())
+                return
+            except CalledProcessError as error:
+                logging.warning(f"Failed starting the master SSH connection: {error!r}")
+                deadline.sleep(0.1)
 
     @override
     def destroy(self) -> None:
@@ -108,6 +103,24 @@ class SSHHost(Host, Resource):
     def _scp(self, source: str, target: str, timeout: float | None) -> None:
         legacy = ["-O", "-T"] if self.transferrer_protocol == "scp" else []
         self.host.check(self._command("scp", *legacy, source, target), timeout)
+
+    def _start_master(self, timeout: float | None) -> None:
+        with ExitStack() as stack:
+            control_path = stack.enter_context(self.host.temporary_path("ssh"))
+            process = self.host.start(
+                self._command(
+                    "ssh",
+                    "-M",
+                    f"-oControlPath={control_path}",
+                    self._destination,
+                    "echo ready; cat",
+                )
+            )
+            stack.callback(process.kill_and_complete)
+            process_wait_until(process, b"ready", timeout)
+
+            self._control_path = control_path
+            self._stack = stack.pop_all()
 
     @override
     def __getstate__(self) -> JSONLike:
