@@ -23,6 +23,8 @@ from susa.core.snapshot import Snapshot as Snapshot
 from susa.core.snapshot import Snapshottable as Snapshottable
 from susa.core.sniff import Sniffable as Sniffable
 from susa.core.stream import StreamEndedError as StreamEndedError
+from susa.core.stream import StreamTimeoutError as StreamTimeoutError
+from susa.core.stream import interact as interact
 from susa.core.stream import read_until as read_until
 from susa.core.transferrer import Transferrer as Transferrer
 from susa.core.variable import EnvironmentVariable as EnvironmentVariable
