@@ -13,3 +13,7 @@ def sessions_dir() -> Path:
     result = state_dir() / "sessions"
     result.mkdir(exist_ok=True)
     return result
+
+
+def image_dir() -> Path:
+    return Path("/var/opt/machines")

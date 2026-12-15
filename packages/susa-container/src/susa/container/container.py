@@ -8,6 +8,7 @@ from typing_extensions import override
 
 from susa.container._host import ContainerHost
 from susa.core.host import HOST, Host
+from susa.core.paths import image_dir
 from susa.core.resource import Resource
 from susa.core.serializable import JSONLike, Serializable
 
@@ -15,10 +16,6 @@ from susa.core.serializable import JSONLike, Serializable
 @dataclass(frozen=True)
 class Container(Resource, Serializable):
     _IMAGE = "susa:1"
-    _MOUNTS = (
-        ("/var/opt/machines", "/var/opt/machines"),
-        ("/var/cache/susa/capabilities", "/var/cache/libvirt/qemu/capabilities"),
-    )
 
     image: str = _IMAGE
     name: str = field(default_factory=lambda: str(uuid.uuid4()))
@@ -74,9 +71,14 @@ class Container(Resource, Serializable):
         )
 
     def _mount_args(self) -> list[str]:
+        images = str(image_dir())
+        mounts = (
+            (images, images),
+            ("/var/cache/susa/capabilities", "/var/cache/libvirt/qemu/capabilities"),
+        )
         return [
             f"--volume={source}:{target}"
-            for source, target in Container._MOUNTS
+            for source, target in mounts
             if self._exists(source)
         ]
 
