@@ -15,7 +15,6 @@ from susa.core.serializable import JSONLike, Serializable
 @dataclass(frozen=True)
 class Container(Resource, Serializable):
     _IMAGE = "susa:1"
-    _DEVICES = ("/dev/kvm", "/dev/net/tun", "/dev/vhost-net")
     _MOUNTS = (
         ("/var/opt/machines", "/var/opt/machines"),
         ("/var/cache/susa/capabilities", "/var/cache/libvirt/qemu/capabilities"),
@@ -23,6 +22,7 @@ class Container(Resource, Serializable):
 
     image: str = _IMAGE
     name: str = field(default_factory=lambda: str(uuid.uuid4()))
+    privileged: bool = True
     args: tuple[str, ...] = ()
     host: Host = field(default_factory=HOST.get)
 
@@ -48,8 +48,8 @@ class Container(Resource, Serializable):
                     "create",
                     "--name",
                     self.name,
-                    *self._device_args(),
                     *self._mount_args(),
+                    *self._privileged_args(),
                     *self.args,
                     self.image,
                 ]
@@ -73,19 +73,18 @@ class Container(Resource, Serializable):
             shlex.join(["podman", "--remote", "rm", "--force", "--time=0", self.name])
         )
 
-    def _device_args(self) -> list[str]:
-        return [
-            f"--device={device}"
-            for device in Container._DEVICES
-            if self._exists(device)
-        ]
-
     def _mount_args(self) -> list[str]:
         return [
             f"--volume={source}:{target}"
             for source, target in Container._MOUNTS
             if self._exists(source)
         ]
+
+    def _privileged_args(self) -> list[str]:
+        if self.privileged:
+            return ["--privileged"]
+
+        return []
 
     def _exists(self, path: str) -> bool:
         return self._test(["test", "-e", path])
@@ -128,6 +127,7 @@ class Container(Resource, Serializable):
         return {
             "image": self.image,
             "name": self.name,
+            "privileged": self.privileged,
             "args": list(self.args),
             "host": self.host.dump(),
         }
@@ -139,5 +139,6 @@ class Container(Resource, Serializable):
         assert isinstance(args, list)
         object.__setattr__(self, "image", state["image"])
         object.__setattr__(self, "name", state["name"])
+        object.__setattr__(self, "privileged", state["privileged"])
         object.__setattr__(self, "args", tuple(args))
         object.__setattr__(self, "host", Serializable.load(state["host"]))
