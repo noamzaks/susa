@@ -2,6 +2,7 @@ import shlex
 import time
 import uuid
 from collections.abc import Sequence
+from subprocess import CalledProcessError
 from xml.etree import ElementTree as ET
 
 from typing_extensions import override
@@ -49,7 +50,10 @@ class Domain(
     @override
     def destroy(self) -> None:
         if self.is_powered_on:
-            self.power_off()
+            try:
+                self.power_off()
+            except CalledProcessError:
+                assert not self.is_powered_on
 
         self._undefine()
 
