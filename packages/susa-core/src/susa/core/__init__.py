@@ -19,6 +19,7 @@ from susa.core.serial import SerialAccessible as SerialAccessible
 from susa.core.serializable import JSONLike as JSONLike
 from susa.core.serializable import Serializable as Serializable
 from susa.core.serializable import Stateless as Stateless
+from susa.core.session import Session as Session
 from susa.core.snapshot import Snapshot as Snapshot
 from susa.core.snapshot import Snapshottable as Snapshottable
 from susa.core.sniff import Sniffable as Sniffable
