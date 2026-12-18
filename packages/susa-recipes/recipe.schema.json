@@ -163,7 +163,59 @@
             "title": "Network",
             "type": "object"
         },
-        "Recipe": {
+        "SSH": {
+            "additionalProperties": false,
+            "properties": {
+                "interface": {
+                    "description": "The name of the interface to connect to.",
+                    "title": "Interface",
+                    "type": "string"
+                },
+                "port": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The port of the SSH server.",
+                    "title": "Port"
+                },
+                "username": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "title": "Username"
+                },
+                "password": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "title": "Password"
+                }
+            },
+            "required": [
+                "interface"
+            ],
+            "title": "SSH",
+            "type": "object"
+        },
+        "susa__libvirt___recipes__provider__Recipe": {
             "additionalProperties": false,
             "properties": {
                 "networks": {
@@ -197,13 +249,24 @@
             },
             "title": "Recipe",
             "type": "object"
+        },
+        "susa__ssh___recipes__provider__Recipe": {
+            "additionalProperties": {
+                "$ref": "#/$defs/SSH"
+            },
+            "title": "SSH",
+            "type": "object"
         }
     },
     "additionalProperties": false,
     "description": "Objects to create, by the section of their provider.",
     "properties": {
         "libvirt": {
-            "$ref": "#/$defs/Recipe",
+            "$ref": "#/$defs/susa__libvirt___recipes__provider__Recipe",
+            "default": null
+        },
+        "ssh": {
+            "$ref": "#/$defs/susa__ssh___recipes__provider__Recipe",
             "default": null
         }
     },

@@ -787,11 +787,18 @@ dependencies = [
     { name = "typing-extensions" },
 ]
 
+[package.optional-dependencies]
+susa-recipes = [
+    { name = "susa-recipes" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "susa-core", editable = "packages/susa-core" },
+    { name = "susa-recipes", marker = "extra == 'susa-recipes'", editable = "packages/susa-recipes" },
     { name = "typing-extensions", specifier = ">=4.16.0" },
 ]
+provides-extras = ["susa-recipes"]
 
 [[package]]
 name = "susa-workspace"
@@ -802,7 +809,7 @@ dependencies = [
     { name = "susa-core" },
     { name = "susa-libvirt", extra = ["susa-recipes"] },
     { name = "susa-recipes" },
-    { name = "susa-ssh" },
+    { name = "susa-ssh", extra = ["susa-recipes"] },
 ]
 
 [package.dev-dependencies]
@@ -821,7 +828,7 @@ requires-dist = [
     { name = "susa-core", editable = "packages/susa-core" },
     { name = "susa-libvirt", extras = ["susa-recipes"], editable = "packages/susa-libvirt" },
     { name = "susa-recipes", editable = "packages/susa-recipes" },
-    { name = "susa-ssh", editable = "packages/susa-ssh" },
+    { name = "susa-ssh", extras = ["susa-recipes"], editable = "packages/susa-ssh" },
 ]
 
 [package.metadata.requires-dev]
