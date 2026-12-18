@@ -1,8 +1,10 @@
 import fcntl
 import itertools as it
 import json
+import os
+import tempfile
 from collections.abc import Generator, Mapping
-from contextlib import ExitStack, contextmanager
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -35,7 +37,7 @@ class Session:
 
     def delete(self) -> None:
         self._path.unlink()
-        self._lock_path.unlink()
+        self._lock_path.unlink(missing_ok=True)
 
     @staticmethod
     @contextmanager
@@ -45,18 +47,28 @@ class Session:
 
         for number in it.count(1):
             candidate = Session(f"{base}-{number}")
-            with ExitStack() as stack:
-                try:
-                    stack.enter_context(candidate.lock())
-                except BlockingIOError:
-                    continue
+            try:
+                candidate._reserve()
+            except FileExistsError:
+                continue
 
+            try:
                 yield candidate
-                return
+            finally:
+                candidate.delete()
+            return
 
     @staticmethod
     def all() -> list["Session"]:
         return [Session(path.stem) for path in sorted(sessions_dir().glob("*.json"))]
+
+    def _reserve(self) -> None:
+        with tempfile.NamedTemporaryFile(
+            "w", dir=sessions_dir(), suffix=".partial"
+        ) as reserved:
+            reserved.write(json.dumps({}))
+            reserved.flush()
+            os.link(reserved.name, self._path)
 
     @property
     def _path(self) -> Path:
