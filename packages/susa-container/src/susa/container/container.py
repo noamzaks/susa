@@ -15,7 +15,7 @@ from susa.core.serializable import JSONLike, Serializable
 
 @dataclass(frozen=True)
 class Container(Resource, Serializable):
-    _IMAGE = "susa:1"
+    _IMAGE = "susa:2"
 
     image: str = _IMAGE
     name: str = field(default_factory=lambda: str(uuid.uuid4()))
