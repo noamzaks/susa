@@ -19,7 +19,7 @@ susa-ssh = { workspace = true }
 
 [tool.mypy]
 strict = true
-files = ["packages/*/src"]
+files = ["packages/*/src", "scripts", "tests"]
 explicit_package_bases = true
 mypy_path = [
     "packages/susa-container/src",
@@ -32,7 +32,7 @@ enable_error_code = ["explicit-override"]
 follow_untyped_imports = true
 
 [tool.pyright]
-include = ["packages"]
+include = ["packages", "scripts", "tests"]
 typeCheckingMode = "strict"
 
 [tool.ruff.lint]

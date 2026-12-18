@@ -1,0 +1,21 @@
+[libvirt.domains.m]
+arch = "x86_64"
+machine = "q35"
+memory = 1
+cpus = 2
+disks.root.bus = "virtio"
+interfaces.n.model = "virtio"
+
+[libvirt.disks.root]
+image = "debian-13-x86_64.qcow2"
+
+[libvirt.networks.lan]
+nat = true
+
+[libvirt.interfaces.n]
+network = "lan"
+
+[ssh.r]
+interface = "n"
+username = "root"
+password = "a"
