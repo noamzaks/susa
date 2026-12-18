@@ -40,7 +40,7 @@ class SSH(Host, Resource):
                 self._start_master(deadline.remaining())
                 return
             except CalledProcessError as error:
-                logging.warning(f"Failed starting the master SSH connection: {error!r}")
+                logging.debug(f"Failed starting the master SSH connection: {error!r}")
                 deadline.sleep(0.1)
 
     @override
