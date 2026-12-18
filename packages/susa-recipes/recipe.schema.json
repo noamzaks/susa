@@ -1,0 +1,212 @@
+{
+    "$defs": {
+        "Disk": {
+            "additionalProperties": false,
+            "properties": {
+                "image": {
+                    "description": "The image's path in the images directory.",
+                    "title": "Image",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "image"
+            ],
+            "title": "Disk",
+            "type": "object"
+        },
+        "Domain": {
+            "additionalProperties": false,
+            "properties": {
+                "arch": {
+                    "description": "The guest's architecture.",
+                    "title": "Architecture",
+                    "type": "string"
+                },
+                "machine": {
+                    "description": "The machine type.",
+                    "title": "Machine",
+                    "type": "string"
+                },
+                "memory": {
+                    "description": "Memory in GiB.",
+                    "title": "Memory",
+                    "type": "integer"
+                },
+                "cpus": {
+                    "default": 1,
+                    "description": "The number of virtual CPUs.",
+                    "title": "CPUs",
+                    "type": "integer"
+                },
+                "efi": {
+                    "default": false,
+                    "description": "Boot with EFI firmware.",
+                    "title": "EFI",
+                    "type": "boolean"
+                },
+                "disks": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/DomainDisk"
+                    },
+                    "description": "The disks connected to the domain.",
+                    "title": "Disks",
+                    "type": "object"
+                },
+                "interfaces": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/DomainInterface"
+                    },
+                    "description": "The interfaces connected to the domain.",
+                    "title": "Interfaces",
+                    "type": "object"
+                }
+            },
+            "required": [
+                "arch",
+                "machine",
+                "memory"
+            ],
+            "title": "Domain",
+            "type": "object"
+        },
+        "DomainDisk": {
+            "additionalProperties": false,
+            "properties": {
+                "bus": {
+                    "description": "The bus through which the disk is connected.",
+                    "title": "Bus",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "bus"
+            ],
+            "title": "Domain Disk",
+            "type": "object"
+        },
+        "DomainInterface": {
+            "additionalProperties": false,
+            "properties": {
+                "model": {
+                    "description": "The model of the interface.",
+                    "title": "Model",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "model"
+            ],
+            "title": "Domain Interface",
+            "type": "object"
+        },
+        "Interface": {
+            "additionalProperties": false,
+            "properties": {
+                "network": {
+                    "description": "The name of the network this interface is connected to.",
+                    "title": "Network",
+                    "type": "string"
+                },
+                "mac_prefix": {
+                    "default": "52:54:00",
+                    "description": "The start of the interface's MAC, the rest is random.",
+                    "pattern": "^[0-9A-Fa-f][02468ACEace](:[0-9A-Fa-f]{2}){0,5}$",
+                    "title": "MAC prefix",
+                    "type": "string"
+                },
+                "ip": {
+                    "anyOf": [
+                        {
+                            "format": "ipv4",
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The interface's IP (defaults to a free IP in the network's subnet).",
+                    "title": "IP"
+                }
+            },
+            "required": [
+                "network"
+            ],
+            "title": "Interface",
+            "type": "object"
+        },
+        "Network": {
+            "additionalProperties": false,
+            "properties": {
+                "nat": {
+                    "default": false,
+                    "description": "Connect the network to the host's network with NAT.",
+                    "title": "NAT",
+                    "type": "boolean"
+                },
+                "subnet": {
+                    "anyOf": [
+                        {
+                            "format": "ipv4network",
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The network's subnet (defaults to a free reserved subnet).",
+                    "title": "Subnet"
+                }
+            },
+            "title": "Network",
+            "type": "object"
+        },
+        "Recipe": {
+            "additionalProperties": false,
+            "properties": {
+                "networks": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/Network"
+                    },
+                    "title": "Networks",
+                    "type": "object"
+                },
+                "domains": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/Domain"
+                    },
+                    "title": "Domains",
+                    "type": "object"
+                },
+                "disks": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/Disk"
+                    },
+                    "title": "Disks",
+                    "type": "object"
+                },
+                "interfaces": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/Interface"
+                    },
+                    "title": "Interfaces",
+                    "type": "object"
+                }
+            },
+            "title": "Recipe",
+            "type": "object"
+        }
+    },
+    "additionalProperties": false,
+    "description": "Objects to create, by the section of their provider.",
+    "properties": {
+        "libvirt": {
+            "$ref": "#/$defs/Recipe",
+            "default": null
+        }
+    },
+    "title": "Recipe",
+    "type": "object"
+}
