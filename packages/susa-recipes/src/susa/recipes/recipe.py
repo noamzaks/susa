@@ -1,0 +1,105 @@
+import importlib.metadata
+import json
+import tomllib
+from collections.abc import Generator, Mapping
+from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass
+from graphlib import TopologicalSorter
+from pathlib import Path
+from typing import Any
+
+import pydantic
+from typing_extensions import override
+
+from susa.core import HOST, Host, JSONLike, Serializable
+from susa.recipes.provider import RecipeProvider
+
+
+@dataclass(frozen=True)
+class Recipe(Serializable):
+    sections: Mapping[str, pydantic.BaseModel]
+
+    @staticmethod
+    def model() -> type[pydantic.BaseModel]:
+        fields: dict[str, Any] = {
+            name: (provider.model(), None)
+            for name, provider in Recipe._providers().items()
+        }
+
+        return pydantic.create_model(
+            "Recipe",
+            __doc__="Objects to create, by the section of their provider.",
+            __config__=pydantic.ConfigDict(extra="forbid", frozen=True),
+            **fields,
+        )
+
+    @staticmethod
+    def read(path: Path) -> "Recipe":
+        match path.suffix:
+            case ".toml":
+                data = tomllib.loads(path.read_text())
+            case ".json":
+                data = json.loads(path.read_text())
+            case _:
+                raise ValueError(
+                    f"Unknown configuration file extension {path.suffix!r}"
+                )
+
+        return Recipe(Recipe._sections(data))
+
+    @contextmanager
+    def build(self, host: Host | None = None) -> Generator[dict[str, Serializable]]:
+        host = host or HOST.get()
+
+        provider_classes = Recipe._providers()
+        providers = {
+            name: provider_classes[name](section)
+            for name, section in self.sections.items()
+        }
+        owners = {
+            object_name: name
+            for name, provider in providers.items()
+            for object_name in provider.provides()
+        }
+        graph = {
+            name: {owners[requirement] for requirement in provider.requires()}
+            for name, provider in providers.items()
+        }
+
+        objects: dict[str, Serializable] = {}
+        with ExitStack() as stack:
+            for name in TopologicalSorter(graph).static_order():
+                built = providers[name].build(objects, host)
+                objects |= stack.enter_context(built)
+
+            yield {"recipe": self, **objects}
+
+    @override
+    def __getstate__(self) -> JSONLike:
+        return {
+            name: section.model_dump(mode="json")
+            for name, section in self.sections.items()
+        }
+
+    @override
+    def __setstate__(self, state: JSONLike) -> None:
+        object.__setattr__(self, "sections", Recipe._sections(state))
+
+    @staticmethod
+    def _sections(data: JSONLike) -> dict[str, pydantic.BaseModel]:
+        recipe = Recipe.model().model_validate(data)
+
+        return {name: section for name, section in recipe if section is not None}
+
+    @staticmethod
+    def _providers() -> dict[str, type[RecipeProvider[pydantic.BaseModel]]]:
+        providers: dict[str, type[RecipeProvider[pydantic.BaseModel]]] = {}
+        entry_points = importlib.metadata.entry_points(group="susa.recipes.providers")
+        for entry_point in sorted(
+            entry_points, key=lambda entry_point: entry_point.name
+        ):
+            provider = entry_point.load()
+            assert issubclass(provider, RecipeProvider)
+            providers[entry_point.name] = provider
+
+        return providers
