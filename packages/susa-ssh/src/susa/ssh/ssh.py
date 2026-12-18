@@ -16,7 +16,7 @@ from susa.core.serializable import JSONLike, Serializable
 
 
 @dataclass
-class SSHHost(Host, Resource):
+class SSH(Host, Resource):
     hostname: Final[str]
     port: Final[int | None] = None
     username: Final[str | None] = None

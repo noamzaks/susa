@@ -1,1 +1,1 @@
-from susa.ssh.host import SSHHost as SSHHost
+from susa.ssh.ssh import SSH as SSH

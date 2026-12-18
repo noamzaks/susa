@@ -8,7 +8,7 @@ from susa.core.host import Host
 from susa.core.interface import Interface
 from susa.core.serializable import Serializable
 from susa.recipes import RecipeProvider as BaseRecipeProvider
-from susa.ssh.host import SSHHost
+from susa.ssh.ssh import SSH as SSHEntity
 
 
 class SSH(pydantic.BaseModel):
@@ -61,7 +61,7 @@ class RecipeProvider(BaseRecipeProvider[Recipe]):
                 assert interface.ip is not None
 
                 ssh_hosts[name] = stack.enter_context(
-                    SSHHost(
+                    SSHEntity(
                         hostname=interface.ip,
                         port=ssh.port,
                         username=ssh.username,

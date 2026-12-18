@@ -3,12 +3,12 @@ from pathlib import Path
 import pytest
 
 from susa.recipes import Recipe
-from susa.ssh import SSHHost
+from susa.ssh import SSH
 
 
 @pytest.mark.usefixtures("host")
 def test_sanity(session: Path) -> None:
     with Recipe.read(session).build() as objects:
         r = objects["r"]
-        assert isinstance(r, SSHHost)
+        assert isinstance(r, SSH)
         assert r.check("echo sanity") == b"sanity\n"
