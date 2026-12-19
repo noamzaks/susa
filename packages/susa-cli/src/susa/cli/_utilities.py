@@ -1,12 +1,15 @@
+import shlex
+from pathlib import Path
 from typing import TypeVar
 
 import click
 from click.shell_completion import CompletionItem
 from typing_extensions import override
 
-from susa.core import Session
+from susa.core import Runner, Session, Transferrer
 
 T = TypeVar("T")
+TransferrerPath = tuple[Transferrer, str] | Path
 
 
 class SessionType(click.ParamType[Session, str]):
@@ -71,6 +74,58 @@ class ObjectType(click.ParamType[T, str]):
             for name, found in session.load().items()
             if isinstance(found, self.cls)
         }
+
+
+class TransferrerPathType(click.ParamType[TransferrerPath, str]):
+    name = "[TRANSFERRER:]PATH"
+
+    @override
+    def convert(
+        self, value: str, param: click.Parameter | None, ctx: click.Context | None
+    ) -> TransferrerPath:
+        name, colon, path = value.partition(":")
+        if not colon or "/" in name:
+            return Path(value)
+
+        return ObjectType(Transferrer).convert(name, param, ctx), path
+
+    @override
+    def shell_complete(
+        self, ctx: click.Context, param: click.Parameter, incomplete: str
+    ) -> list[CompletionItem]:
+        name, colon, path = incomplete.partition(":")
+        if colon and "/" not in name:
+            return self._complete_remote(ctx, name, path)
+
+        transferrers = ObjectType(Transferrer).shell_complete(ctx, param, incomplete)
+        names = [CompletionItem(f"{item.value}:") for item in transferrers]
+        return [*names, CompletionItem(incomplete, type="file")]
+
+    def _complete_remote(
+        self, ctx: click.Context, name: str, path: str
+    ) -> list[CompletionItem]:
+        session = get_session(ctx)
+        if session is None:
+            return []
+
+        found = session.load().get(name)
+        if not (isinstance(found, Transferrer) and isinstance(found, Runner)):
+            return []
+
+        directory = path[: path.rfind("/") + 1]
+        listed = found.run(
+            shlex.join(["ls", "-Ap", directory or "."]),
+            timeout=2,
+        )
+        if listed.returncode != 0:
+            return []
+
+        paths = [directory + entry for entry in listed.stdout.decode().splitlines()]
+        return [
+            CompletionItem(f"{name}:{found_path}")
+            for found_path in paths
+            if found_path.startswith(path)
+        ]
 
 
 def get_session(context: click.Context) -> Session | None:
