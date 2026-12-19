@@ -12,6 +12,7 @@ dependencies = [
     "susa-container",
     "susa-core",
     "susa-recipes",
+    "typing-extensions>=4.16.0",
 ]
 
 [project.scripts]

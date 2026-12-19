@@ -98,7 +98,15 @@ class LocalHost(Host, Stateless):
         return LocalProcess(command, process)
 
     @override
-    def terminal(self, command: str) -> AsyncProcess:
+    def terminal(
+        self, command: str, size: os.terminal_size | None = None
+    ) -> AsyncProcess:
+        if size is not None:
+            resize = shlex.join(
+                ["stty", "rows", str(size.lines), "cols", str(size.columns)]
+            )
+            command = f"{resize} && exec sh -c {shlex.quote(command)}"
+
         return self.start(
             shlex.join(
                 [

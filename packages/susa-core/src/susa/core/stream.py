@@ -86,9 +86,6 @@ def interact(
 def _raw_stdin() -> Generator[None]:
     attributes = termios.tcgetattr(sys.stdin)
     tty.setraw(sys.stdin)
-    raw_attributes = termios.tcgetattr(sys.stdin)
-    raw_attributes[tty.OFLAG] |= termios.OPOST
-    termios.tcsetattr(sys.stdin, termios.TCSANOW, raw_attributes)
     try:
         yield
     finally:

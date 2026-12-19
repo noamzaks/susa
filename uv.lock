@@ -952,6 +952,7 @@ dependencies = [
     { name = "susa-container" },
     { name = "susa-core" },
     { name = "susa-recipes" },
+    { name = "typing-extensions" },
 ]
 
 [package.metadata]
@@ -963,6 +964,7 @@ requires-dist = [
     { name = "susa-container", editable = "packages/susa-container" },
     { name = "susa-core", editable = "packages/susa-core" },
     { name = "susa-recipes", editable = "packages/susa-recipes" },
+    { name = "typing-extensions", specifier = ">=4.16.0" },
 ]
 
 [[package]]

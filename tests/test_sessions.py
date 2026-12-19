@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pytest
@@ -13,3 +14,6 @@ def test_sanity(session: Path) -> None:
         assert isinstance(r, SSH)
         assert r.check("echo sanity") == b"sanity\n"
         assert b"icrnl" in r.terminal("stty -a").complete().stdout.split()
+        process = r.terminal("stty size", os.terminal_size((132, 43)))
+        assert process.stdout.read() == b"43 132\r\n"
+        assert process.complete().returncode == 0

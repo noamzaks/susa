@@ -1,4 +1,5 @@
 import logging
+import os
 import shlex
 from contextlib import ExitStack
 from dataclasses import dataclass, field
@@ -55,9 +56,11 @@ class SSH(Host, Resource):
         return self.host.start(self._command("ssh", self._destination, command))
 
     @override
-    def terminal(self, command: str) -> AsyncProcess:
+    def terminal(
+        self, command: str, size: os.terminal_size | None = None
+    ) -> AsyncProcess:
         return self.host.terminal(
-            self._command("ssh", "-t", self._destination, command)
+            self._command("ssh", "-t", self._destination, command), size
         )
 
     @override

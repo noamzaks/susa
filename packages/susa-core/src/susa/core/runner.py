@@ -1,4 +1,5 @@
 import io
+import os
 from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
 from subprocess import CalledProcessError, CompletedProcess, TimeoutExpired
@@ -101,7 +102,9 @@ class AsyncRunner(Runner):
 
 class AsyncTerminalRunner(AsyncRunner):
     @abstractmethod
-    def terminal(self, command: str) -> AsyncProcess: ...
+    def terminal(
+        self, command: str, size: os.terminal_size | None = None
+    ) -> AsyncProcess: ...
 
 
 class ProcessIO(io.RawIOBase, BinaryIO):

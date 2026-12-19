@@ -31,6 +31,7 @@ mypy_path = [
     "packages/susa-ssh/src",
 ]
 enable_error_code = ["explicit-override"]
+disable_error_code = ["type-abstract"]
 follow_untyped_imports = true
 
 [tool.pyright]

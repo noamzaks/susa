@@ -1,3 +1,4 @@
+import os
 import shlex
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -33,7 +34,9 @@ class ContainerHost(Host):
         )
 
     @override
-    def terminal(self, command: str) -> AsyncProcess:
+    def terminal(
+        self, command: str, size: os.terminal_size | None = None
+    ) -> AsyncProcess:
         return self.host.terminal(
             shlex.join(
                 [
@@ -47,7 +50,8 @@ class ContainerHost(Host):
                     "-c",
                     command,
                 ],
-            )
+            ),
+            size,
         )
 
     @override

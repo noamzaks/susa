@@ -15,6 +15,7 @@ from rich.progress import (
 )
 from rich.table import Table
 
+from susa.cli._utilities import get_session
 from susa.container import Container
 from susa.core import HOST, Serializable, Session
 from susa.recipes import Recipe
@@ -40,10 +41,12 @@ def start(recipe: Path) -> None:
 
 
 @rich_click.command()
-@click.argument("name")
-def attach(name: str) -> None:
-    """Open IPython with the objects of a running session."""
-    session = _find_session(name)
+@click.pass_context
+def attach(context: click.Context) -> None:
+    """Open IPython with the objects of the session."""
+    session = get_session(context)
+    if session is None:
+        raise click.UsageError("Expected --session")
 
     _ipython(session.load())
 
@@ -65,20 +68,6 @@ def ps(as_json: bool) -> None:
     for name, objects in sessions.items():
         table.add_row(name, ", ".join(objects))
     Console().print(table)
-
-
-def _find_session(name: str) -> Session:
-    session = Session(name)
-    if session.exists:
-        return session
-
-    candidates = [session for session in Session.all() if name in session.name]
-
-    if len(candidates) == 1:
-        return candidates[0]
-
-    names = [session.name for session in Session.all()]
-    raise click.BadParameter(f"Expected one of {names}, got {name}")
 
 
 def _ipython(objects: Mapping[str, Serializable]) -> None:
