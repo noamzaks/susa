@@ -15,7 +15,7 @@ from susa.core.serializable import Serializable
 from susa.core.subnet import SubnetReservation
 from susa.libvirt._recipes.domain_model import DomainModel
 from susa.libvirt._recipes.network_model import NetworkModel
-from susa.libvirt._recipes.utilities import random_name
+from susa.libvirt._recipes.utilities import have_kvm, is_x86, random_name
 from susa.libvirt.domain import Domain as DomainEntity
 from susa.libvirt.linked_clone import LinkedClone
 from susa.libvirt.network import Network as NetworkEntity
@@ -82,11 +82,26 @@ class Interface(_Model):
         return ":".join([*prefix, *suffix])
 
 
+class DomainAddress(_Model):
+    model_config = pydantic.ConfigDict(title="Domain Address")
+
+    type: str = pydantic.Field(title="Type")
+    domain: int | None = pydantic.Field(default=None, title="Domain")
+    bus: int | None = pydantic.Field(default=None, title="Bus")
+    slot: int | None = pydantic.Field(default=None, title="Slot")
+    function: int | None = pydantic.Field(default=None, title="Function")
+
+
 class DomainDisk(_Model):
     model_config = pydantic.ConfigDict(title="Domain Disk")
 
     bus: str = pydantic.Field(
         title="Bus", description="The bus through which the disk is connected."
+    )
+    address: DomainAddress | None = pydantic.Field(
+        default=None,
+        title="Address",
+        description="The address on the bus.",
     )
 
 
@@ -96,6 +111,17 @@ class DomainInterface(_Model):
     model: str = pydantic.Field(
         title="Model", description="The model of the interface."
     )
+    address: DomainAddress | None = pydantic.Field(
+        default=None,
+        title="Address",
+        description="Where the interface is on its bus (defaults to libvirt's choice).",
+    )
+
+
+class DomainCPU(_Model):
+    model_config = pydantic.ConfigDict(title="Domain CPU")
+
+    model: str | None = pydantic.Field(default=None, title="Model")
 
 
 class Domain(_Model):
@@ -105,12 +131,42 @@ class Domain(_Model):
         title="Architecture", description="The guest's architecture."
     )
     machine: str = pydantic.Field(title="Machine", description="The machine type.")
-    memory: int = pydantic.Field(title="Memory", description="Memory in GiB.")
+    memory: pydantic.ByteSize = pydantic.Field(
+        title="Memory", description="The guest's memory, such as 1GiB."
+    )
     cpus: int = pydantic.Field(
         default=1, title="CPUs", description="The number of virtual CPUs."
     )
+    cpu: DomainCPU | None = pydantic.Field(
+        default=None,
+        title="CPU",
+        description="The virtual CPU (defaults to the hypervisor's).",
+    )
+    acpi: bool = pydantic.Field(
+        default=False, title="ACPI", description="Expose ACPI to the guest."
+    )
     efi: bool = pydantic.Field(
         default=False, title="EFI", description="Boot with EFI firmware."
+    )
+    secure_boot: bool | None = pydantic.Field(
+        default=None,
+        title="Secure Boot",
+        description="Whether the EFI firmware enforces Secure Boot (defaults to libvirt's choice).",
+    )
+    kernel: str | None = pydantic.Field(
+        default=None,
+        title="Kernel",
+        description="The path of a kernel to boot in the images directory.",
+    )
+    initrd: str | None = pydantic.Field(
+        default=None,
+        title="Initrd",
+        description="The path of the kernel's initrd in the images directory.",
+    )
+    cmdline: str | None = pydantic.Field(
+        default=None,
+        title="Command line",
+        description="The kernel's command line.",
     )
     disks: dict[str, DomainDisk] = pydantic.Field(
         default_factory=dict,
@@ -251,17 +307,42 @@ class Recipe(_Model):
         domain = self.domains[name]
 
         model = (
-            DomainModel(domain.arch, domain.machine)
+            DomainModel(
+                "kvm" if have_kvm(domain.arch, host) else "qemu",
+                domain.arch,
+                domain.machine,
+            )
             .memory(domain.memory)
-            .cpu(domain.cpus)
-            .acpi()
+            .vcpus(domain.cpus)
             .serial()
+            .silent_audio()
         )
+        if domain.cpu is not None:
+            model.cpu(domain.cpu.model)
+
+        if domain.acpi:
+            model.acpi()
+
+        if is_x86(domain.arch) and not domain.efi:
+            model.bios_serial()
+
         if domain.efi:
             model.efi()
 
+        if domain.secure_boot is not None:
+            model.secure_boot(domain.secure_boot)
+
+        if domain.kernel is not None:
+            model.kernel(str(image_dir() / domain.kernel))
+
+        if domain.initrd is not None:
+            model.initrd(str(image_dir() / domain.initrd))
+
+        if domain.cmdline is not None:
+            model.cmdline(domain.cmdline)
+
         for disk_name, disk in domain.disks.items():
-            model.disk(clones[disk_name].path, disk.bus)
+            model.disk(clones[disk_name].path, disk.bus, address(disk.address))
 
         for interface_name, domain_interface in domain.interfaces.items():
             interface = self.interfaces[interface_name]
@@ -269,9 +350,18 @@ class Recipe(_Model):
                 macs[interface_name],
                 network_names[interface.network],
                 domain_interface.model,
+                address(domain_interface.address),
             )
 
         return DomainEntity(uri=Recipe.URI, host=host, xml=model.build())
+
+
+def address(model: DomainAddress | None) -> dict[str, str] | None:
+    if model is None:
+        return None
+
+    attributes = model.model_dump(exclude_none=True)
+    return {name: str(value) for name, value in attributes.items()}
 
 
 class RecipeProvider(BaseRecipeProvider[Recipe]):

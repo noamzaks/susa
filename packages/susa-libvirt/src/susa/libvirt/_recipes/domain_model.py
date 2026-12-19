@@ -6,24 +6,34 @@ from susa.libvirt._recipes.utilities import random_name
 
 
 class DomainModel:
-    def __init__(self, arch: str, machine: str, name: str | None = None) -> None:
-        self.element = ET.Element("domain")
+    QEMU_NAMESPACE = "http://libvirt.org/schemas/domain/qemu/1.0"
 
-        self.element.set("type", "kvm")
+    def __init__(
+        self, type: str, arch: str, machine: str, name: str | None = None
+    ) -> None:
+        self.element = ET.Element("domain", type=type)
+
         ET.SubElement(self.element, "name").text = name or random_name()
         os = ET.SubElement(self.element, "os")
         kind = ET.SubElement(os, "type", arch=arch, machine=machine)
         kind.text = "hvm"
         ET.SubElement(self.element, "devices")
 
-    def memory(self, gibibytes: int) -> Self:
-        memory = ET.SubElement(self.element, "memory", unit="GiB")
-        memory.text = str(gibibytes)
+    def memory(self, size: int) -> Self:
+        memory = ET.SubElement(self.element, "memory", unit="B")
+        memory.text = str(size)
 
         return self
 
-    def cpu(self, count: int) -> Self:
+    def vcpus(self, count: int) -> Self:
         ET.SubElement(self.element, "vcpu").text = str(count)
+
+        return self
+
+    def cpu(self, model: str | None) -> Self:
+        cpu = ET.SubElement(self.element, "cpu", mode="custom")
+        if model is not None:
+            ET.SubElement(cpu, "model").text = model
 
         return self
 
@@ -33,13 +43,40 @@ class DomainModel:
 
         return self
 
+    def kernel(self, path: str) -> Self:
+        ET.SubElement(self._child("os"), "kernel").text = path
+
+        return self
+
+    def initrd(self, path: str) -> Self:
+        ET.SubElement(self._child("os"), "initrd").text = path
+
+        return self
+
+    def cmdline(self, text: str) -> Self:
+        ET.SubElement(self._child("os"), "cmdline").text = text
+
+        return self
+
+    def bios_serial(self) -> Self:
+        ET.SubElement(self._child("os"), "bios", useserial="yes")
+
+        return self
+
     def efi(self) -> Self:
         os = self._child("os")
         os.set("firmware", "efi")
 
         return self
 
-    def disk(self, path: str, bus: str) -> Self:
+    def secure_boot(self, enabled: bool) -> Self:
+        firmware = ET.SubElement(self._child("os"), "firmware")
+        state = "yes" if enabled else "no"
+        ET.SubElement(firmware, "feature", enabled=state, name="secure-boot")
+
+        return self
+
+    def disk(self, path: str, bus: str, address: dict[str, str] | None) -> Self:
         prefixes = {"virtio": "vd", "ide": "hd"}
 
         prefix = prefixes.get(bus, "sd")
@@ -54,19 +91,36 @@ class DomainModel:
         ET.SubElement(disk, "driver", name="qemu", type="qcow2")
         ET.SubElement(disk, "source", file=path)
         ET.SubElement(disk, "target", dev=target, bus=bus)
+        if address is not None:
+            ET.SubElement(disk, "address", address)
 
         return self
 
-    def interface(self, mac: str, network: str, model: str) -> Self:
+    def interface(
+        self, mac: str, network: str, model: str, address: dict[str, str] | None
+    ) -> Self:
         interface = ET.SubElement(self._child("devices"), "interface", type="network")
         ET.SubElement(interface, "mac", address=mac)
         ET.SubElement(interface, "source", network=network)
         ET.SubElement(interface, "model", type=model)
+        if address is not None:
+            ET.SubElement(interface, "address", address)
 
         return self
 
     def serial(self) -> Self:
         ET.SubElement(self._child("devices"), "serial", type="pty")
+
+        return self
+
+    def silent_audio(self) -> Self:
+        commandline = ET.SubElement(
+            self.element, f"{{{DomainModel.QEMU_NAMESPACE}}}commandline"
+        )
+        for argument in ["-audio", "none"]:
+            ET.SubElement(
+                commandline, f"{{{DomainModel.QEMU_NAMESPACE}}}arg", value=argument
+            )
 
         return self
 

@@ -1,7 +1,8 @@
 [libvirt.domains.m]
 arch = "x86_64"
 machine = "q35"
-memory = 1
+acpi = true
+memory = "1GiB"
 cpus = 2
 disks.root.bus = "virtio"
 interfaces.n.model = "virtio"

@@ -29,9 +29,18 @@
                     "type": "string"
                 },
                 "memory": {
-                    "description": "Memory in GiB.",
-                    "title": "Memory",
-                    "type": "integer"
+                    "anyOf": [
+                        {
+                            "pattern": "^\\s*(\\d*\\.?\\d+)\\s*(\\w+)?",
+                            "type": "string"
+                        },
+                        {
+                            "minimum": 0,
+                            "type": "integer"
+                        }
+                    ],
+                    "description": "The guest's memory, such as 1GiB.",
+                    "title": "Memory"
                 },
                 "cpus": {
                     "default": 1,
@@ -39,11 +48,82 @@
                     "title": "CPUs",
                     "type": "integer"
                 },
+                "cpu": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/DomainCPU"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The virtual CPU (defaults to the hypervisor's).",
+                    "title": "CPU"
+                },
+                "acpi": {
+                    "default": false,
+                    "description": "Expose ACPI to the guest.",
+                    "title": "ACPI",
+                    "type": "boolean"
+                },
                 "efi": {
                     "default": false,
                     "description": "Boot with EFI firmware.",
                     "title": "EFI",
                     "type": "boolean"
+                },
+                "secure_boot": {
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Whether the EFI firmware enforces Secure Boot (defaults to libvirt's choice).",
+                    "title": "Secure Boot"
+                },
+                "kernel": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The path of a kernel to boot in the images directory.",
+                    "title": "Kernel"
+                },
+                "initrd": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The path of the kernel's initrd in the images directory.",
+                    "title": "Initrd"
+                },
+                "cmdline": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The kernel's command line.",
+                    "title": "Command line"
                 },
                 "disks": {
                     "additionalProperties": {
@@ -70,6 +150,95 @@
             "title": "Domain",
             "type": "object"
         },
+        "DomainAddress": {
+            "additionalProperties": false,
+            "properties": {
+                "type": {
+                    "description": "The kind of address, such as pci or virtio-mmio.",
+                    "title": "Type",
+                    "type": "string"
+                },
+                "domain": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "title": "Domain"
+                },
+                "bus": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "title": "Bus"
+                },
+                "slot": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "title": "Slot"
+                },
+                "function": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "title": "Function"
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "title": "Domain Address",
+            "type": "object"
+        },
+        "DomainCPU": {
+            "additionalProperties": false,
+            "properties": {
+                "mode": {
+                    "default": "custom",
+                    "description": "How the CPU is chosen.",
+                    "title": "Mode",
+                    "type": "string"
+                },
+                "model": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The CPU model (defaults to the hypervisor's).",
+                    "title": "Model"
+                }
+            },
+            "title": "Domain CPU",
+            "type": "object"
+        },
         "DomainDisk": {
             "additionalProperties": false,
             "properties": {
@@ -77,6 +246,19 @@
                     "description": "The bus through which the disk is connected.",
                     "title": "Bus",
                     "type": "string"
+                },
+                "address": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/DomainAddress"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Where the disk is on its bus (defaults to libvirt's choice).",
+                    "title": "Address"
                 }
             },
             "required": [
@@ -92,6 +274,19 @@
                     "description": "The model of the interface.",
                     "title": "Model",
                     "type": "string"
+                },
+                "address": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/DomainAddress"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Where the interface is on its bus (defaults to libvirt's choice).",
+                    "title": "Address"
                 }
             },
             "required": [
