@@ -1,10 +1,8 @@
-import logging
 import os
 import shlex
 from contextlib import ExitStack
 from dataclasses import dataclass, field
 from pathlib import Path
-from subprocess import CalledProcessError
 from typing import Final, Literal
 
 from typing_extensions import override
@@ -34,15 +32,15 @@ class SSH(Host, Resource):
 
     @override
     def create(self) -> None:
-        deadline = Deadline(self.setup_timeout)
-
-        while True:
-            try:
-                self._start_master(deadline.remaining())
-                return
-            except CalledProcessError as error:
-                logging.debug(f"Failed starting the master SSH connection: {error!r}")
-                deadline.sleep(0.1)
+        with ExitStack() as stack:
+            control_path = stack.enter_context(self.host.temporary_path("ssh"))
+            self._control_path = control_path
+            master = self._command("ssh", "-M", self._destination, "echo ready; cat")
+            remove = shlex.join(["rm", "-f", control_path])
+            process = self.host.start(f"until {master}; do {remove}; sleep 0.1; done")
+            stack.callback(process.kill_and_complete)
+            process_wait_until(process, b"ready", self.setup_timeout)
+            self._stack = stack.pop_all()
 
     @override
     def destroy(self) -> None:
@@ -53,12 +51,14 @@ class SSH(Host, Resource):
 
     @override
     def start(self, command: str) -> AsyncProcess:
+        self._wait_for_master()
         return self.host.start(self._command("ssh", self._destination, command))
 
     @override
     def terminal(
         self, command: str, size: os.terminal_size | None = None
     ) -> AsyncProcess:
+        self._wait_for_master()
         return self.host.terminal(
             self._command("ssh", "-t", self._destination, command), size
         )
@@ -111,25 +111,15 @@ class SSH(Host, Resource):
 
     def _scp(self, source: str, target: str, timeout: float | None) -> None:
         legacy = ["-O", "-T"] if self.transferrer_protocol == "scp" else []
+        self._wait_for_master()
         self.host.check(self._command("scp", *legacy, source, target), timeout)
 
-    def _start_master(self, timeout: float | None) -> None:
-        with ExitStack() as stack:
-            control_path = stack.enter_context(self.host.temporary_path("ssh"))
-            process = self.host.start(
-                self._command(
-                    "ssh",
-                    "-M",
-                    f"-oControlPath={control_path}",
-                    self._destination,
-                    "echo ready; cat",
-                )
-            )
-            stack.callback(process.kill_and_complete)
-            process_wait_until(process, b"ready", timeout)
+    def _wait_for_master(self) -> None:
+        deadline = Deadline(self.setup_timeout)
+        check = self._command("ssh", "-O", "check", self._destination)
 
-            self._control_path = control_path
-            self._stack = stack.pop_all()
+        while self.host.run(check).returncode != 0:
+            deadline.sleep(0.1)
 
     @override
     def __getstate__(self) -> JSONLike:
