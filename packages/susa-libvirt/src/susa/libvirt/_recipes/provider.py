@@ -315,6 +315,7 @@ class Recipe(_Model):
             .memory(domain.memory)
             .vcpus(domain.cpus)
             .serial()
+            .guest_agent()
             .silent_audio()
         )
         if domain.cpu is not None:

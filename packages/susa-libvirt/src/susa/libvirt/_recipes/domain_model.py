@@ -113,6 +113,12 @@ class DomainModel:
 
         return self
 
+    def guest_agent(self) -> Self:
+        channel = ET.SubElement(self._child("devices"), "channel", type="unix")
+        ET.SubElement(channel, "target", type="virtio", name="org.qemu.guest_agent.0")
+
+        return self
+
     def silent_audio(self) -> Self:
         commandline = ET.SubElement(
             self.element, f"{{{DomainModel.QEMU_NAMESPACE}}}commandline"
