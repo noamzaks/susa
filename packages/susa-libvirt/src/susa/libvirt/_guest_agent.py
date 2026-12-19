@@ -3,6 +3,8 @@ import json
 import shlex
 import subprocess
 from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
 
 from typing_extensions import override
 
@@ -10,10 +12,14 @@ from susa.core.deadline import Deadline
 from susa.core.host import HOST, Host
 from susa.core.runner import Runner, RunnerError
 from susa.core.serializable import JSONLike, Serializable
+from susa.core.transferrer import Transferrer
 
 
 @dataclass(frozen=True)
-class GuestAgent(Runner, Serializable):
+class GuestAgent(Runner, Transferrer, Serializable):
+    UPLOAD_CHUNK_SIZE = 1 << 14
+    DOWNLOAD_CHUNK_SIZE = 1 << 20
+
     uri: str
     name: str
     host: Host = field(default_factory=HOST.get)
@@ -33,25 +39,15 @@ class GuestAgent(Runner, Serializable):
     def _run(
         self, command: str, deadline: Deadline
     ) -> subprocess.CompletedProcess[bytes]:
-        started = self.host.check(
-            self._agent_command(
-                "guest-exec",
-                {
-                    "path": "/bin/sh",
-                    "arg": ["-c", command],
-                    "capture-output": True,
-                },
-            ),
-            deadline.remaining(),
+        started = self._request(
+            "guest-exec",
+            {"path": "/bin/sh", "arg": ["-c", command], "capture-output": True},
+            deadline,
         )
 
-        pid: int = json.loads(started)["return"]["pid"]
+        pid: int = started["pid"]
         while True:
-            response = self.host.check(
-                self._agent_command("guest-exec-status", {"pid": pid}),
-                deadline.remaining(),
-            )
-            status = json.loads(response)["return"]
+            status = self._request("guest-exec-status", {"pid": pid}, deadline)
             if status["exited"]:
                 return subprocess.CompletedProcess(
                     command,
@@ -61,6 +57,53 @@ class GuestAgent(Runner, Serializable):
                 )
 
             deadline.sleep(0.1)
+
+    @override
+    def upload(self, local: Path, remote: str, timeout: float | None = None) -> None:
+        deadline = Deadline(timeout)
+        handle = self._request(
+            "guest-file-open", {"path": remote, "mode": "w"}, deadline
+        )
+        try:
+            with local.open("rb") as file:
+                while chunk := file.read(GuestAgent.UPLOAD_CHUNK_SIZE):
+                    encoded = base64.b64encode(chunk).decode()
+                    written = self._request(
+                        "guest-file-write",
+                        {"handle": handle, "buf-b64": encoded},
+                        deadline,
+                    )
+                    assert written["count"] == len(chunk), written
+        finally:
+            self._request("guest-file-close", {"handle": handle}, deadline)
+
+    @override
+    def download(self, remote: str, local: Path, timeout: float | None = None) -> None:
+        deadline = Deadline(timeout)
+        handle = self._request(
+            "guest-file-open", {"path": remote, "mode": "r"}, deadline
+        )
+        try:
+            with local.open("wb") as file:
+                while True:
+                    read = self._request(
+                        "guest-file-read",
+                        {"handle": handle, "count": GuestAgent.DOWNLOAD_CHUNK_SIZE},
+                        deadline,
+                    )
+                    file.write(base64.b64decode(read["buf-b64"]))
+                    if read["eof"]:
+                        break
+        finally:
+            self._request("guest-file-close", {"handle": handle}, deadline)
+
+    def _request(
+        self, name: str, arguments: dict[str, JSONLike], deadline: Deadline
+    ) -> Any:
+        response = self.host.check(
+            self._agent_command(name, arguments), deadline.remaining()
+        )
+        return json.loads(response)["return"]
 
     def _agent_command(self, name: str, arguments: dict[str, JSONLike]) -> str:
         message = json.dumps({"execute": name, "arguments": arguments})
