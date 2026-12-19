@@ -43,8 +43,35 @@ sudo usermod -aG libvirt $USER
 systemctl --user enable --now podman.socket
 ```
 
-To create the disk images (qcow2) of SUSA's test [sessions](./sessions) in `/var/opt/machines`, run:
+To create the disk images (qcow2) of SUSA's test [sessions](./sessions) in `/var/opt/machines`, see the options of [images.py](./scripts/images.py):
 
 ```bash
-uv run python scripts/images.py
+uv run python scripts/images.py --help
+```
+
+Then try the CLI:
+
+```bash
+# Install shell completions (bash, zsh or fish).
+uv run susa completions fish --install
+
+# Start a session from a recipe and get IPython with its objects (m, n, r, ...).
+uv run susa start sessions/debian-13-x86_64.toml
+# In another terminal, list the running sessions and their objects.
+uv run susa ps
+# Choose the session (or a unique part of its name), here or with -s before each command.
+export SUSA_SESSION=debian-13
+# Get IPython with the objects of the running session.
+uv run susa attach
+# Run an interactive command or a shell on a runner.
+uv run susa run r uname -a
+uv run susa shell r
+# Copy files to and from a transferrer.
+uv run susa cp README.md r:/tmp/README.md
+uv run susa cp r:/etc/os-release os-release
+# Attach to a serial console.
+uv run susa serial m
+# Sniff a network into tcpdump or Wireshark.
+uv run susa sniff n | tcpdump -nr -
+uv run susa sniff n | wireshark -k -i -
 ```
