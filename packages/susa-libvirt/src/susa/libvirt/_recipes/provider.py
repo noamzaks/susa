@@ -193,7 +193,7 @@ class Recipe(_Model):
     )
 
     def provides(self) -> set[str]:
-        return {*self.networks, *self.interfaces, *self.domains}
+        return {*self.networks, *self.interfaces, *self.disks, *self.domains}
 
     @contextmanager
     def build(self, host: Host) -> Generator[Mapping[str, Serializable]]:
@@ -237,7 +237,7 @@ class Recipe(_Model):
                 for name in self.domains
             }
 
-            yield {**networks, **interfaces, **domains}
+            yield {**networks, **interfaces, **clones, **domains}
 
     @contextmanager
     def _subnet(self, name: str, host: Host) -> Generator[IPv4Network]:
