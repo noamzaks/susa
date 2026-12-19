@@ -72,7 +72,7 @@ class Recipe(Serializable):
                 built = providers[name].build(objects, host)
                 objects |= stack.enter_context(built)
 
-            yield {"recipe": self, **objects}
+            yield {"_recipe": self, **objects}
 
     @override
     def __getstate__(self) -> JSONLike:

@@ -29,13 +29,11 @@ from susa.recipes import Recipe
 )
 def start(recipe: Path) -> None:
     """Start a session from a recipe and open IPython with its objects."""
-    import IPython
-
     with ExitStack() as stack:
         with _progress(f"Creating {recipe.stem}"):
             objects = stack.enter_context(_session(recipe))
 
-        IPython.start_ipython(argv=[], user_ns=dict(objects))
+        _ipython(objects)
 
         with _progress(f"Destroying {recipe.stem}"):
             stack.close()
@@ -45,18 +43,19 @@ def start(recipe: Path) -> None:
 @click.argument("name")
 def attach(name: str) -> None:
     """Open IPython with the objects of a running session."""
-    import IPython
-
     session = _find_session(name)
 
-    IPython.start_ipython(argv=[], user_ns=dict(session.load()))
+    _ipython(session.load())
 
 
 @rich_click.command()
 @click.option("--json", "as_json", is_flag=True, help="Print them as JSON.")
 def ps(as_json: bool) -> None:
     """List the running sessions and their objects."""
-    sessions = {session.name: session.keys for session in Session.all()}
+    sessions = {
+        session.name: [key for key in session.keys if not key.startswith("_")]
+        for session in Session.all()
+    }
 
     if as_json:
         click.echo(json.dumps(sessions))
@@ -80,6 +79,12 @@ def _find_session(name: str) -> Session:
 
     names = [session.name for session in Session.all()]
     raise click.BadParameter(f"Expected one of {names}, got {name}")
+
+
+def _ipython(objects: Mapping[str, Serializable]) -> None:
+    import IPython
+
+    IPython.start_ipython(argv=[], user_ns=dict(objects), display_banner=False)
 
 
 @contextmanager
