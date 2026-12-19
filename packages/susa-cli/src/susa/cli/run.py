@@ -26,9 +26,7 @@ def run(runner: AsyncRunner, command: tuple[str, ...]) -> None:
 @click.option("-r", "--runner", type=ObjectType(AsyncTerminalRunner), required=True)
 def shell(runner: AsyncTerminalRunner) -> None:
     """Run an interactive shell on a runner."""
-    process = runner.terminal(
-        'exec "${SHELL:-/bin/sh}" -il', shutil.get_terminal_size()
-    )
+    process = runner.terminal("exec /bin/sh -i", shutil.get_terminal_size())
     sys.exit(_interact(process))
 
 
