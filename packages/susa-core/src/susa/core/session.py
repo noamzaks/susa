@@ -3,7 +3,7 @@ import itertools as it
 import json
 import os
 import tempfile
-from collections.abc import Generator, Mapping
+from collections.abc import Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +25,11 @@ class Session:
         with self._lock_path.open("w") as f:
             fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
             yield
+
+    @property
+    def keys(self) -> Sequence[str]:
+        dumps: dict[str, JSONLike] = json.loads(self._path.read_text())
+        return list(dumps)
 
     def load(self) -> Mapping[str, Serializable]:
         dumps: dict[str, JSONLike] = json.loads(self._path.read_text())

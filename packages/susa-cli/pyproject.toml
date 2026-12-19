@@ -1,0 +1,25 @@
+[project]
+name = "susa-cli"
+version = "0.1.0"
+description = "SUSA's command line"
+authors = [{ name = "Noam Zaks", email = "noam@noamzaks.com" }]
+requires-python = ">=3.11"
+dependencies = [
+    "click>=8.5.1",
+    "ipython>=9",
+    "rich>=15.0.0",
+    "rich-click>=1.9.8",
+    "susa-container",
+    "susa-core",
+    "susa-recipes",
+]
+
+[project.scripts]
+susa = "susa.cli.main:main"
+
+[build-system]
+requires = ["uv_build>=0.11.7,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["susa.cli"]
