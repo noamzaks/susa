@@ -1,11 +1,13 @@
 import io
 import os
+import select
 import sys
 import termios
 import threading
 import tty
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from concurrent.futures import Future
+from contextlib import contextmanager, nullcontext
 from typing import IO
 
 
@@ -46,37 +48,82 @@ def read_until(
     return bytes(received)
 
 
-def interact(stream: IO[bytes], escape: bytes = b"\x1d") -> None:
-    assert sys.stdin.isatty()
+def interact(
+    output: IO[bytes],
+    input: IO[bytes],
+    error: IO[bytes] | None = None,
+    escape: bytes | None = b"\x1d",
+) -> None:
+    is_terminal = sys.stdin.isatty()
+    finished_fd = os.eventfd(0)
 
-    finish = threading.Event()
+    stdin_forwarder = threading.Thread(
+        target=_forward_stdin,
+        args=(input, escape if is_terminal else None, finished_fd),
+    )
+    stdout_forwarder = threading.Thread(
+        target=_forward, args=(output, sys.stdout.buffer, finished_fd)
+    )
 
-    def show(data: bytes) -> bool:
-        if finish.is_set():
-            return True
+    forwarders = [stdin_forwarder, stdout_forwarder]
+    if error is not None:
+        stderr_forwarder = threading.Thread(
+            target=_forward, args=(error, sys.stderr.buffer, finished_fd)
+        )
+        forwarders.append(stderr_forwarder)
 
-        sys.stdout.buffer.write(data)
-        sys.stdout.buffer.flush()
-        return False
+    with _raw_stdin() if is_terminal else nullcontext():
+        for forwarder in forwarders:
+            forwarder.start()
 
-    showing = _read_in_thread(stream, show)
+        for forwarder in forwarders:
+            forwarder.join()
 
+    os.close(finished_fd)
+
+
+@contextmanager
+def _raw_stdin() -> Generator[None]:
     attributes = termios.tcgetattr(sys.stdin)
     tty.setraw(sys.stdin)
+    raw_attributes = termios.tcgetattr(sys.stdin)
+    raw_attributes[tty.OFLAG] |= termios.OPOST
+    termios.tcsetattr(sys.stdin, termios.TCSANOW, raw_attributes)
     try:
-        while True:
-            typed = os.read(sys.stdin.fileno(), io.DEFAULT_BUFFER_SIZE)
-            if showing.done():
-                showing.result()
-                break
-
-            before_escape, escape_typed, _ = typed.partition(escape)
-            stream.write(before_escape)
-            if not typed or escape_typed:
-                finish.set()
-                break
+        yield
     finally:
         termios.tcsetattr(sys.stdin, termios.TCSADRAIN, attributes)
+
+
+def _forward(source: IO[bytes], destination: IO[bytes], finished_fd: int) -> None:
+    try:
+        while data := source.read(io.DEFAULT_BUFFER_SIZE):
+            destination.write(data)
+            destination.flush()
+    finally:
+        os.eventfd_write(finished_fd, 1)
+
+
+def _forward_stdin(input: IO[bytes], escape: bytes | None, finished_fd: int) -> None:
+    with input, open(sys.stdin.fileno(), "rb", buffering=0, closefd=False) as stdin:
+        while True:
+            ready, _, _ = select.select([stdin.fileno(), finished_fd], [], [])
+            if finished_fd in ready:
+                return
+
+            typed = stdin.read(io.DEFAULT_BUFFER_SIZE)
+            if not typed:
+                return
+
+            sent = typed if escape is None else typed.partition(escape)[0]
+            try:
+                input.write(sent)
+                input.flush()
+            except BrokenPipeError:
+                return
+
+            if sent != typed:
+                return
 
 
 def _read_in_thread(stream: IO[bytes], handle: Callable[[bytes], bool]) -> Future[None]:
