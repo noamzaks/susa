@@ -33,6 +33,24 @@ class ContainerHost(Host):
         )
 
     @override
+    def terminal(self, command: str) -> AsyncProcess:
+        return self.host.terminal(
+            shlex.join(
+                [
+                    "podman",
+                    "--remote",
+                    "exec",
+                    "--interactive",
+                    "--tty",
+                    self.name,
+                    "sh",
+                    "-c",
+                    command,
+                ],
+            )
+        )
+
+    @override
     def upload(self, local: Path, remote: str, timeout: float | None = None) -> None:
         deadline = Deadline(timeout)
         with self.host.temporary_path(Path(remote).name) as staged:

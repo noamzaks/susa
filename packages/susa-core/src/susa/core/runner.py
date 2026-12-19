@@ -99,6 +99,11 @@ class AsyncRunner(Runner):
         return self.start(command).complete(timeout)
 
 
+class AsyncTerminalRunner(AsyncRunner):
+    @abstractmethod
+    def terminal(self, command: str) -> AsyncProcess: ...
+
+
 class ProcessIO(io.RawIOBase, BinaryIO):
     def __init__(self, process: AsyncProcess) -> None:
         self._process = process

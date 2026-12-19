@@ -55,6 +55,12 @@ class SSH(Host, Resource):
         return self.host.start(self._command("ssh", self._destination, command))
 
     @override
+    def terminal(self, command: str) -> AsyncProcess:
+        return self.host.terminal(
+            self._command("ssh", "-t", self._destination, command)
+        )
+
+    @override
     def upload(self, local: Path, remote: str, timeout: float | None = None) -> None:
         deadline = Deadline(timeout)
         with self.host.temporary_path(Path(remote).name) as staged:

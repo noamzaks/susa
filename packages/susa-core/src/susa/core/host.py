@@ -13,13 +13,13 @@ from typing import IO
 
 from typing_extensions import override
 
-from susa.core.runner import AsyncProcess, AsyncRunner
+from susa.core.runner import AsyncProcess, AsyncTerminalRunner
 from susa.core.serializable import Serializable, Stateless
 from susa.core.transferrer import Transferrer
 from susa.core.variable import ObjectEnvironmentVariable
 
 
-class Host(AsyncRunner, Transferrer, Serializable, ABC):
+class Host(AsyncTerminalRunner, Transferrer, Serializable, ABC):
     @property
     def state_dir(self) -> str:
         command = 'echo "${XDG_STATE_HOME:-$HOME/.local/state}/susa"'
@@ -96,6 +96,22 @@ class LocalHost(Host, Stateless):
             start_new_session=True,
         )
         return LocalProcess(command, process)
+
+    @override
+    def terminal(self, command: str) -> AsyncProcess:
+        return self.start(
+            shlex.join(
+                [
+                    "script",
+                    "--quiet",
+                    "--return",
+                    "--flush",
+                    "--command",
+                    command,
+                    "/dev/null",
+                ]
+            )
+        )
 
     @override
     def upload(self, local: Path, remote: str, timeout: float | None = None) -> None:

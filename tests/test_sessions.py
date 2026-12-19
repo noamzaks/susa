@@ -12,3 +12,4 @@ def test_sanity(session: Path) -> None:
         r = objects["r"]
         assert isinstance(r, SSH)
         assert r.check("echo sanity") == b"sanity\n"
+        assert b"icrnl" in r.terminal("stty -a").complete().stdout.split()
