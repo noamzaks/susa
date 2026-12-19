@@ -1,0 +1,25 @@
+[libvirt.domains.m]
+arch = "armv7l"
+machine = "virt"
+memory = "1GiB"
+kernel = "debian-13-armv7l-boot/kernel"
+initrd = "debian-13-armv7l-boot/initrd"
+cmdline = "root=/dev/vda1 rw console=ttyAMA0"
+disks.root.bus = "virtio"
+disks.root.address.type = "virtio-mmio"
+interfaces.mi.model = "virtio"
+interfaces.mi.address.type = "virtio-mmio"
+
+[libvirt.disks.root]
+image = "debian-13-armv7l.qcow2"
+
+[libvirt.networks.n]
+nat = true
+
+[libvirt.interfaces.mi]
+network = "n"
+
+[ssh.r]
+interface = "mi"
+username = "root"
+password = "a"

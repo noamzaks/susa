@@ -1,0 +1,21 @@
+[libvirt.domains.m]
+arch = "ppc64le"
+machine = "pseries"
+memory = "1GiB"
+cpus = 2
+disks.root.bus = "virtio"
+interfaces.mi.model = "virtio"
+
+[libvirt.disks.root]
+image = "debian-13-ppc64le.qcow2"
+
+[libvirt.networks.n]
+nat = true
+
+[libvirt.interfaces.mi]
+network = "n"
+
+[ssh.r]
+interface = "mi"
+username = "root"
+password = "a"

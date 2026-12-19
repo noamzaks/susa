@@ -32,7 +32,8 @@ The simplest "host" is the local host (pun not intended) which uses the files an
 The following setup should work on Fedora.
 
 ```bash
-sudo dnf install uv libvirt-daemon-qemu libvirt-client sshpass podman guestfs-tools
+sudo dnf install uv libvirt-daemon-qemu libvirt-client sshpass podman guestfs-tools cpio xz \
+    qemu-system-{x86,aarch64,arm,mips,ppc,riscv}-core edk2-{ovmf,aarch64,riscv64}
 sudo systemctl enable --now virtqemud.socket
 sudo mkdir -m 777 -p /var/opt/machines
 
@@ -42,4 +43,8 @@ sudo usermod -aG libvirt $USER
 systemctl --user enable --now podman.socket
 ```
 
-If you want to create disk image (qcow2) files for SUSA's test [sessions](./sessions) you can `uv run python scripts/images.py`.
+To create the disk images (qcow2) of SUSA's test [sessions](./sessions) in `/var/opt/machines`, run:
+
+```bash
+uv run python scripts/images.py
+```

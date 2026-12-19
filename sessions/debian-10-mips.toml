@@ -1,0 +1,24 @@
+[libvirt.domains.m]
+arch = "mips"
+machine = "malta"
+memory = "1GiB"
+kernel = "debian-10-mips-boot/kernel"
+initrd = "debian-10-mips-boot/initrd"
+cmdline = "root=/dev/sda1 console=ttyS0"
+disks.root.bus = "ide"
+interfaces.mi.model = "e1000"
+interfaces.mi.address = { type = "pci", slot = 11 }
+
+[libvirt.disks.root]
+image = "debian-10-mips.qcow2"
+
+[libvirt.networks.n]
+nat = true
+
+[libvirt.interfaces.mi]
+network = "n"
+
+[ssh.r]
+interface = "mi"
+username = "root"
+password = "a"

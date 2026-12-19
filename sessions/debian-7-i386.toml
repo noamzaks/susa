@@ -1,0 +1,22 @@
+[libvirt.domains.m]
+arch = "i686"
+machine = "pc"
+cpu.model = "486"
+acpi = true
+memory = "1GiB"
+disks.root.bus = "sata"
+interfaces.mi.model = "e1000"
+
+[libvirt.disks.root]
+image = "debian-7-i386.qcow2"
+
+[libvirt.networks.n]
+nat = true
+
+[libvirt.interfaces.mi]
+network = "n"
+
+[ssh.r]
+interface = "mi"
+username = "root"
+password = "a"

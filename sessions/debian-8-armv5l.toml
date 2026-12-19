@@ -1,0 +1,24 @@
+[libvirt.domains.m]
+arch = "armv6l"
+machine = "versatilepb"
+cpu.model = "arm926"
+memory = "256MiB"
+kernel = "debian-8-armv5l-boot/kernel"
+initrd = "debian-8-armv5l-boot/initrd"
+cmdline = "root=/dev/sda1 console=ttyAMA0"
+disks.root.bus = "scsi"
+interfaces.mi.model = "i82559er"
+
+[libvirt.disks.root]
+image = "debian-8-armv5l.qcow2"
+
+[libvirt.networks.n]
+nat = true
+
+[libvirt.interfaces.mi]
+network = "n"
+
+[ssh.r]
+interface = "mi"
+username = "root"
+password = "a"

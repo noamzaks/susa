@@ -1,0 +1,22 @@
+[libvirt.domains.m]
+arch = "x86_64"
+machine = "q35"
+acpi = true
+memory = "1GiB"
+cpus = 2
+disks.root.bus = "sata"
+interfaces.mi.model = "e1000"
+
+[libvirt.disks.root]
+image = "freebsd-15.1-x86_64.qcow2"
+
+[libvirt.networks.n]
+nat = true
+
+[libvirt.interfaces.mi]
+network = "n"
+
+[ssh.r]
+interface = "mi"
+username = "root"
+password = "a"

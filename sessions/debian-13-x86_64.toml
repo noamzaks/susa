@@ -5,18 +5,18 @@ acpi = true
 memory = "1GiB"
 cpus = 2
 disks.root.bus = "virtio"
-interfaces.n.model = "virtio"
+interfaces.mi.model = "virtio"
 
 [libvirt.disks.root]
 image = "debian-13-x86_64.qcow2"
 
-[libvirt.networks.lan]
+[libvirt.networks.n]
 nat = true
 
-[libvirt.interfaces.n]
-network = "lan"
+[libvirt.interfaces.mi]
+network = "n"
 
 [ssh.r]
-interface = "n"
+interface = "mi"
 username = "root"
 password = "a"
