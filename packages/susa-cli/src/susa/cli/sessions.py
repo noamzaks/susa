@@ -22,12 +22,7 @@ from susa.recipes import Recipe
 
 
 @rich_click.command()
-@click.option(
-    "-r",
-    "--recipe",
-    type=click.Path(exists=True, dir_okay=False, path_type=Path),
-    required=True,
-)
+@click.argument("recipe", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 def start(recipe: Path) -> None:
     """Start a session from a recipe and open IPython with its objects."""
     with ExitStack() as stack:

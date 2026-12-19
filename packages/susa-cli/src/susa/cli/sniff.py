@@ -10,7 +10,7 @@ from susa.core import Sniffable
 
 
 @rich_click.command()
-@click.option("-n", "--network", type=ObjectType(Sniffable), required=True)
+@click.argument("network", type=ObjectType(Sniffable))
 def sniff(network: Sniffable) -> None:
     """Write a network's packets as pcap, useful for piping into Wireshark or tcpdump."""
     with suppress(KeyboardInterrupt), network.sniffer() as sniffer:
