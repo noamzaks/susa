@@ -32,7 +32,7 @@ The simplest "host" is the local host (pun not intended) which uses the files an
 The following setup should work on Fedora.
 
 ```bash
-sudo dnf install uv libvirt-daemon-qemu libvirt-client sshpass podman guestfs-tools cpio xz \
+sudo dnf install uv libvirt-daemon-qemu libvirt-client sshpass socat podman guestfs-tools cpio xz \
     qemu-system-{x86,aarch64,arm,mips,ppc,riscv}-core edk2-{ovmf,aarch64,riscv64}
 sudo systemctl enable --now virtqemud.socket
 sudo mkdir -m 777 -p /var/opt/machines

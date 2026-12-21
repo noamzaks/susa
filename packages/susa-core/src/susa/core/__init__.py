@@ -17,6 +17,7 @@ from susa.core.runner import Runner as Runner
 from susa.core.runner import RunnerError as RunnerError
 from susa.core.runner import process_wait_until as process_wait_until
 from susa.core.serial import SerialAccessible as SerialAccessible
+from susa.core.serial import SerialDevice as SerialDevice
 from susa.core.serializable import JSONLike as JSONLike
 from susa.core.serializable import Serializable as Serializable
 from susa.core.serializable import SerializableDataclass as SerializableDataclass
