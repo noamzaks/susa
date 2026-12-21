@@ -8,13 +8,14 @@ import tempfile
 from abc import ABC
 from collections.abc import Generator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
 from typing_extensions import override
 
 from susa.core.runner import AsyncProcess, AsyncTerminalRunner
-from susa.core.serializable import Serializable, Stateless
+from susa.core.serializable import Serializable, SerializableDataclass
 from susa.core.transferrer import Transferrer
 from susa.core.variable import ObjectEnvironmentVariable
 
@@ -77,7 +78,8 @@ class LocalProcess(AsyncProcess):
             os.killpg(self._process.pid, signal.SIGKILL)
 
 
-class LocalHost(Host, Stateless):
+@dataclass(frozen=True)
+class LocalHost(Host, SerializableDataclass):
     @override
     def start(self, command: str) -> AsyncProcess:
         process = subprocess.Popen(

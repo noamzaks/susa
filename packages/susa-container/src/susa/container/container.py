@@ -10,11 +10,11 @@ from susa.container._host import ContainerHost
 from susa.core.host import HOST, Host
 from susa.core.paths import image_dir
 from susa.core.resource import Resource
-from susa.core.serializable import JSONLike, Serializable
+from susa.core.serializable import SerializableDataclass
 
 
 @dataclass(frozen=True)
-class Container(Resource, Serializable):
+class Container(Resource, SerializableDataclass):
     _IMAGE = "susa:2"
 
     image: str = _IMAGE
@@ -123,24 +123,3 @@ class Container(Resource, Serializable):
                     ]
                 )
             )
-
-    @override
-    def __getstate__(self) -> JSONLike:
-        return {
-            "image": self.image,
-            "name": self.name,
-            "privileged": self.privileged,
-            "args": list(self.args),
-            "host": self.host.dump(),
-        }
-
-    @override
-    def __setstate__(self, state: JSONLike) -> None:
-        assert isinstance(state, dict)
-        args = state["args"]
-        assert isinstance(args, list)
-        object.__setattr__(self, "image", state["image"])
-        object.__setattr__(self, "name", state["name"])
-        object.__setattr__(self, "privileged", state["privileged"])
-        object.__setattr__(self, "args", tuple(args))
-        object.__setattr__(self, "host", Serializable.load(state["host"]))

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from typing_extensions import override
 
-from susa.core.serializable import JSONLike, Serializable
+from susa.core.serializable import SerializableDataclass
 
 
 class Interface(ABC):
@@ -17,7 +17,7 @@ class Interface(ABC):
 
 
 @dataclass(frozen=True)
-class BasicInterface(Interface, Serializable):
+class BasicInterface(Interface, SerializableDataclass):
     _mac: str
     _ip: str | None
 
@@ -30,16 +30,6 @@ class BasicInterface(Interface, Serializable):
     @override
     def ip(self) -> str | None:
         return self._ip
-
-    @override
-    def __getstate__(self) -> JSONLike:
-        return {"mac": self._mac, "ip": self._ip}
-
-    @override
-    def __setstate__(self, state: JSONLike) -> None:
-        assert isinstance(state, dict)
-        object.__setattr__(self, "_mac", state["mac"])
-        object.__setattr__(self, "_ip", state["ip"])
 
 
 class Addressable(ABC):

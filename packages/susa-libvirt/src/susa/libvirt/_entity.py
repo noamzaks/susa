@@ -4,14 +4,12 @@ from dataclasses import dataclass
 from functools import cached_property
 from xml.etree import ElementTree as ET
 
-from typing_extensions import override
-
 from susa.core.host import HOST, Host
-from susa.core.serializable import JSONLike, Serializable
+from susa.core.serializable import SerializableDataclass
 
 
 @dataclass(frozen=True)
-class Entity(Serializable):
+class Entity(SerializableDataclass):
     xml: str
     uri: str
     host: Host = dataclasses.field(default_factory=HOST.get)
@@ -33,14 +31,3 @@ class Entity(Serializable):
         with self.host.temporary_path(f"{self._tree.tag}.xml") as xml:
             self.host.upload_bytes(self.xml.encode(), xml)
             self._virsh(*args, xml)
-
-    @override
-    def __getstate__(self) -> JSONLike:
-        return {"xml": self.xml, "uri": self.uri, "host": self.host.dump()}
-
-    @override
-    def __setstate__(self, state: JSONLike) -> None:
-        assert isinstance(state, dict)
-        object.__setattr__(self, "xml", state["xml"])
-        object.__setattr__(self, "uri", state["uri"])
-        object.__setattr__(self, "host", Serializable.load(state["host"]))

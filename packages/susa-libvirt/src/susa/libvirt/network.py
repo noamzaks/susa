@@ -6,7 +6,6 @@ from typing_extensions import override
 
 from susa.core.resource import Resource
 from susa.core.runner import ProcessIO
-from susa.core.serializable import JSONLike
 from susa.core.sniff import Sniffable
 from susa.core.stream import read_until
 from susa.libvirt._entity import Entity as _Entity
@@ -50,18 +49,6 @@ class Network(_Entity, Resource, Sniffable):
             for host in self._tree.iterfind("ip/dhcp/host")
             if "mac" in host.attrib
         }
-
-    @override
-    def __getstate__(self) -> JSONLike:
-        state = super().__getstate__()
-        assert isinstance(state, dict)
-        return {**state, "listen_timeout": self.listen_timeout}
-
-    @override
-    def __setstate__(self, state: JSONLike) -> None:
-        super().__setstate__(state)
-        assert isinstance(state, dict)
-        object.__setattr__(self, "listen_timeout", state["listen_timeout"])
 
     @cached_property
     def _bridge(self) -> str:

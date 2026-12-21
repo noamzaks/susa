@@ -5,11 +5,11 @@ from typing_extensions import override
 
 from susa.core.host import HOST, Host
 from susa.core.resource import Resource
-from susa.core.serializable import JSONLike, Serializable
+from susa.core.serializable import SerializableDataclass
 
 
 @dataclass(frozen=True)
-class LinkedClone(Resource, Serializable):
+class LinkedClone(Resource, SerializableDataclass):
     backing: str
     path: str
     format: str = "qcow2"
@@ -61,22 +61,3 @@ class LinkedClone(Resource, Serializable):
                 ]
             )
         )
-
-    @override
-    def __getstate__(self) -> JSONLike:
-        return {
-            "backing": self.backing,
-            "path": self.path,
-            "format": self.format,
-            "backing_format": self.backing_format,
-            "host": self.host.dump(),
-        }
-
-    @override
-    def __setstate__(self, state: JSONLike) -> None:
-        assert isinstance(state, dict)
-        object.__setattr__(self, "backing", state["backing"])
-        object.__setattr__(self, "path", state["path"])
-        object.__setattr__(self, "format", state["format"])
-        object.__setattr__(self, "backing_format", state["backing_format"])
-        object.__setattr__(self, "host", Serializable.load(state["host"]))

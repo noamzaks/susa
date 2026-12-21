@@ -2,7 +2,6 @@ from dataclasses import dataclass, field
 
 from typing_extensions import override
 
-from susa.core.serializable import JSONLike
 from susa.core.snapshot import Snapshot as CoreSnapshot
 from susa.libvirt._entity import Entity as _Entity
 
@@ -29,15 +28,3 @@ class Snapshot(_Entity, CoreSnapshot):
     @override
     def revert(self) -> None:
         self._virsh("snapshot-revert", self._domain, self._name)
-
-    @override
-    def __getstate__(self) -> JSONLike:
-        state = super().__getstate__()
-        assert isinstance(state, dict)
-        return {**state, "domain": self._domain}
-
-    @override
-    def __setstate__(self, state: JSONLike) -> None:
-        super().__setstate__(state)
-        assert isinstance(state, dict)
-        object.__setattr__(self, "_domain", state["domain"])

@@ -8,11 +8,11 @@ from typing_extensions import override
 from susa.core.deadline import Deadline
 from susa.core.host import HOST, Host
 from susa.core.runner import AsyncProcess
-from susa.core.serializable import JSONLike, Serializable
+from susa.core.serializable import SerializableDataclass
 
 
 @dataclass(frozen=True)
-class ContainerHost(Host):
+class ContainerHost(Host, SerializableDataclass):
     name: str
     host: Host = field(default_factory=HOST.get)
 
@@ -77,13 +77,3 @@ class ContainerHost(Host):
                 deadline.remaining(),
             )
             self.host.download(staged, local, deadline.remaining())
-
-    @override
-    def __getstate__(self) -> JSONLike:
-        return {"name": self.name, "host": self.host.dump()}
-
-    @override
-    def __setstate__(self, state: JSONLike) -> None:
-        assert isinstance(state, dict)
-        object.__setattr__(self, "name", state["name"])
-        object.__setattr__(self, "host", Serializable.load(state["host"]))

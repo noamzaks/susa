@@ -11,11 +11,13 @@ from susa.core.deadline import Deadline
 from susa.core.host import HOST, Host
 from susa.core.resource import Resource
 from susa.core.runner import AsyncProcess, process_wait_until
-from susa.core.serializable import JSONLike, Serializable
+from susa.core.serializable import SerializableDataclass
 
 
 @dataclass
-class SSH(Host, Resource):
+class SSH(Host, SerializableDataclass, Resource):
+    _IGNORED_FIELDS = frozenset({"_stack"})
+
     hostname: Final[str]
     port: Final[int | None] = None
     username: Final[str | None] = None
@@ -120,29 +122,3 @@ class SSH(Host, Resource):
 
         while self.host.run(check).returncode != 0:
             deadline.sleep(0.1)
-
-    @override
-    def __getstate__(self) -> JSONLike:
-        return {
-            "hostname": self.hostname,
-            "port": self.port,
-            "username": self.username,
-            "password": self.password,
-            "transferrer_protocol": self.transferrer_protocol,
-            "setup_timeout": self.setup_timeout,
-            "host": self.host.dump(),
-            "control_path": self._control_path,
-        }
-
-    @override
-    def __setstate__(self, state: JSONLike) -> None:
-        assert isinstance(state, dict)
-        object.__setattr__(self, "hostname", state["hostname"])
-        object.__setattr__(self, "port", state["port"])
-        object.__setattr__(self, "username", state["username"])
-        object.__setattr__(self, "password", state["password"])
-        object.__setattr__(self, "transferrer_protocol", state["transferrer_protocol"])
-        object.__setattr__(self, "setup_timeout", state["setup_timeout"])
-        object.__setattr__(self, "host", Serializable.load(state["host"]))
-        object.__setattr__(self, "_control_path", state["control_path"])
-        object.__setattr__(self, "_stack", None)

@@ -11,12 +11,12 @@ from typing_extensions import override
 from susa.core.deadline import Deadline
 from susa.core.host import HOST, Host
 from susa.core.runner import Runner, RunnerError
-from susa.core.serializable import JSONLike, Serializable
+from susa.core.serializable import JSONLike, SerializableDataclass
 from susa.core.transferrer import Transferrer
 
 
 @dataclass(frozen=True)
-class GuestAgent(Runner, Transferrer, Serializable):
+class GuestAgent(Runner, Transferrer, SerializableDataclass):
     UPLOAD_CHUNK_SIZE = 1 << 14
     DOWNLOAD_CHUNK_SIZE = 1 << 20
 
@@ -117,14 +117,3 @@ class GuestAgent(Runner, Transferrer, Serializable):
                 message,
             ]
         )
-
-    @override
-    def __getstate__(self) -> JSONLike:
-        return {"uri": self.uri, "name": self.name, "host": self.host.dump()}
-
-    @override
-    def __setstate__(self, state: JSONLike) -> None:
-        assert isinstance(state, dict)
-        object.__setattr__(self, "uri", state["uri"])
-        object.__setattr__(self, "name", state["name"])
-        object.__setattr__(self, "host", Serializable.load(state["host"]))
