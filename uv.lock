@@ -957,14 +957,14 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "click", specifier = ">=8.5.1" },
-    { name = "ipython", specifier = ">=9" },
-    { name = "rich", specifier = ">=15.0.0" },
-    { name = "rich-click", specifier = ">=1.9.8" },
+    { name = "click", specifier = ">=8.5.0" },
+    { name = "ipython", specifier = ">=8.10" },
+    { name = "rich", specifier = ">=13.0.0" },
+    { name = "rich-click", specifier = ">=1.8.9" },
     { name = "susa-container", editable = "packages/susa-container" },
     { name = "susa-core", editable = "packages/susa-core" },
     { name = "susa-recipes", editable = "packages/susa-recipes" },
-    { name = "typing-extensions", specifier = ">=4.16.0" },
+    { name = "typing-extensions", specifier = ">=4.6.0" },
 ]
 
 [[package]]
@@ -979,7 +979,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "susa-core", editable = "packages/susa-core" },
-    { name = "typing-extensions", specifier = ">=4.16.0" },
+    { name = "typing-extensions", specifier = ">=4.6.0" },
 ]
 
 [[package]]
@@ -991,7 +991,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "typing-extensions", specifier = ">=4.16.0" }]
+requires-dist = [{ name = "typing-extensions", specifier = ">=4.6.0" }]
 
 [[package]]
 name = "susa-libvirt"
@@ -1011,7 +1011,7 @@ susa-recipes = [
 requires-dist = [
     { name = "susa-core", editable = "packages/susa-core" },
     { name = "susa-recipes", marker = "extra == 'susa-recipes'", editable = "packages/susa-recipes" },
-    { name = "typing-extensions", specifier = ">=4.16.0" },
+    { name = "typing-extensions", specifier = ">=4.6.0" },
 ]
 provides-extras = ["susa-recipes"]
 
@@ -1027,9 +1027,9 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "pydantic", specifier = ">=2.14.3" },
+    { name = "pydantic", specifier = ">=2.9.0" },
     { name = "susa-core", editable = "packages/susa-core" },
-    { name = "typing-extensions", specifier = ">=4.16.0" },
+    { name = "typing-extensions", specifier = ">=4.6.0" },
 ]
 
 [[package]]
@@ -1050,7 +1050,7 @@ susa-recipes = [
 requires-dist = [
     { name = "susa-core", editable = "packages/susa-core" },
     { name = "susa-recipes", marker = "extra == 'susa-recipes'", editable = "packages/susa-recipes" },
-    { name = "typing-extensions", specifier = ">=4.16.0" },
+    { name = "typing-extensions", specifier = ">=4.6.0" },
 ]
 provides-extras = ["susa-recipes"]
 

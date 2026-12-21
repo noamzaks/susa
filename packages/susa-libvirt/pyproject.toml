@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "SUSA's libvirt objects"
 authors = [{ name = "Noam Zaks", email = "noam@noamzaks.com" }]
 requires-python = ">=3.11"
-dependencies = ["susa-core", "typing-extensions>=4.16.0"]
+dependencies = ["susa-core", "typing-extensions>=4.6.0"]
 
 [project.optional-dependencies]
 susa-recipes = ["susa-recipes"]
