@@ -76,7 +76,9 @@ class DomainModel:
 
         return self
 
-    def disk(self, path: str, bus: str, address: dict[str, str] | None) -> Self:
+    def disk(
+        self, path: str, bus: str, device: str, address: dict[str, str] | None
+    ) -> Self:
         prefixes = {"virtio": "vd", "ide": "hd"}
 
         prefix = prefixes.get(bus, "sd")
@@ -87,12 +89,18 @@ class DomainModel:
         ]
         target = prefix + string.ascii_lowercase[len(taken)]
 
-        disk = ET.SubElement(self._child("devices"), "disk", type="file", device="disk")
+        disk = ET.SubElement(self._child("devices"), "disk", type="file", device=device)
         ET.SubElement(disk, "driver", name="qemu", type="qcow2")
         ET.SubElement(disk, "source", file=path)
         ET.SubElement(disk, "target", dev=target, bus=bus)
         if address is not None:
             ET.SubElement(disk, "address", address)
+
+        return self
+
+    def boot_disk(self, path: str) -> Self:
+        disk = self._child(f"devices/disk/source[@file='{path}']/..")
+        ET.SubElement(disk, "boot", order="1")
 
         return self
 

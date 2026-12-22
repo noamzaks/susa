@@ -3,6 +3,7 @@ arch = "ppc64le"
 machine = "pseries"
 memory = "1GiB"
 cpus = 2
+boot.disk = "root"
 disks.root.bus = "virtio"
 interfaces.mi.model = "virtio"
 

@@ -4,6 +4,7 @@ machine = "q35"
 acpi = true
 memory = "1GiB"
 cpus = 2
+boot.disk = "root"
 disks.root.bus = "sata"
 interfaces.mi.model = "e1000"
 

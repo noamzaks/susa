@@ -3,7 +3,7 @@ import shlex
 from collections.abc import Generator, Mapping, Sequence
 from contextlib import AbstractContextManager, ExitStack, contextmanager
 from ipaddress import IPv4Address, IPv4Interface, IPv4Network
-from typing import Annotated, ClassVar
+from typing import Annotated, ClassVar, Literal, Self
 
 import pydantic
 from typing_extensions import override
@@ -57,6 +57,11 @@ class Disk(_Model):
     image: str = pydantic.Field(
         title="Image",
         description="The image's path in the images directory.",
+    )
+    format: str = pydantic.Field(
+        default="qcow2",
+        title="Format",
+        description="The image's format.",
     )
 
 
@@ -113,6 +118,11 @@ class DomainDisk(_Model):
     bus: str = pydantic.Field(
         title="Bus", description="The bus through which the disk is connected."
     )
+    device: Literal["disk", "cdrom"] = pydantic.Field(
+        default="disk",
+        title="Device",
+        description="How the disk is exposed to the guest.",
+    )
     address: DomainAddress | None = pydantic.Field(
         default=None,
         title="Address",
@@ -130,6 +140,16 @@ class DomainInterface(_Model):
         default=None,
         title="Address",
         description="Where the interface is on its bus (defaults to libvirt's choice).",
+    )
+
+
+class DomainBoot(_Model):
+    model_config = pydantic.ConfigDict(title="Domain Boot")
+
+    disk: str | None = pydantic.Field(
+        default=None,
+        title="Disk",
+        description="The name of the disk to boot (required without a kernel).",
     )
 
 
@@ -188,11 +208,23 @@ class Domain(_Model):
         title="Disks",
         description="The disks connected to the domain.",
     )
+    boot: DomainBoot = pydantic.Field(
+        default_factory=DomainBoot,
+        title="Boot",
+        description="What the domain boots.",
+    )
     interfaces: dict[str, DomainInterface] = pydantic.Field(
         default_factory=dict,
         title="Interfaces",
         description="The interfaces connected to the domain.",
     )
+
+    @pydantic.model_validator(mode="after")
+    def _check_boot(self) -> Self:
+        if self.boot.disk is None and self.kernel is None:
+            raise ValueError("A domain needs a boot disk or a kernel")
+
+        return self
 
 
 class Recipe(_Model):
@@ -315,9 +347,12 @@ class Recipe(_Model):
         return NetworkEntity(uri=Recipe.URI, host=host, xml=model.build())
 
     def _linked_clone(self, name: str, directory: str, host: Host) -> LinkedClone:
+        disk = self.disks[name]
+
         return LinkedClone(
-            str(image_dir() / self.disks[name].image),
+            str(image_dir() / disk.image),
             f"{directory}/{name}.qcow2",
+            backing_format=disk.format,
             host=host,
         )
 
@@ -368,7 +403,15 @@ class Recipe(_Model):
             model.cmdline(domain.cmdline)
 
         for disk_name, disk in domain.disks.items():
-            model.disk(clones[disk_name].path, disk.bus, address(disk.address))
+            model.disk(
+                clones[disk_name].path,
+                disk.bus,
+                disk.device,
+                address(disk.address),
+            )
+
+        if domain.boot.disk is not None:
+            model.boot_disk(clones[domain.boot.disk].path)
 
         for interface_name, domain_interface in domain.interfaces.items():
             interface = self.interfaces[interface_name]

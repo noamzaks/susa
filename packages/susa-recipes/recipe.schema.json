@@ -7,6 +7,12 @@
                     "description": "The image's path in the images directory.",
                     "title": "Image",
                     "type": "string"
+                },
+                "format": {
+                    "default": "qcow2",
+                    "description": "The image's format.",
+                    "title": "Format",
+                    "type": "string"
                 }
             },
             "required": [
@@ -133,6 +139,11 @@
                     "title": "Disks",
                     "type": "object"
                 },
+                "boot": {
+                    "$ref": "#/$defs/DomainBoot",
+                    "description": "What the domain boots.",
+                    "title": "Boot"
+                },
                 "interfaces": {
                     "additionalProperties": {
                         "$ref": "#/$defs/DomainInterface"
@@ -212,6 +223,26 @@
             "title": "Domain Address",
             "type": "object"
         },
+        "DomainBoot": {
+            "additionalProperties": false,
+            "properties": {
+                "disk": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The name of the disk to boot (required without a kernel).",
+                    "title": "Disk"
+                }
+            },
+            "title": "Domain Boot",
+            "type": "object"
+        },
         "DomainCPU": {
             "additionalProperties": false,
             "properties": {
@@ -237,6 +268,16 @@
                 "bus": {
                     "description": "The bus through which the disk is connected.",
                     "title": "Bus",
+                    "type": "string"
+                },
+                "device": {
+                    "default": "disk",
+                    "description": "How the disk is exposed to the guest.",
+                    "enum": [
+                        "disk",
+                        "cdrom"
+                    ],
+                    "title": "Device",
                     "type": "string"
                 },
                 "address": {

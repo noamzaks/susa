@@ -4,6 +4,7 @@ machine = "pc"
 cpu.model = "486"
 acpi = true
 memory = "1GiB"
+boot.disk = "root"
 disks.root.bus = "sata"
 interfaces.mi.model = "e1000"
 

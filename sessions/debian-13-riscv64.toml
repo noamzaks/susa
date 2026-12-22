@@ -4,6 +4,7 @@ machine = "virt"
 efi = true
 memory = "1GiB"
 cpus = 2
+boot.disk = "root"
 disks.root.bus = "virtio"
 interfaces.mi.model = "virtio"
 
