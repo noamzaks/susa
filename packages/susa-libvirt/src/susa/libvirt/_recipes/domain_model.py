@@ -1,4 +1,5 @@
 import string
+from collections.abc import Sequence
 from typing import Self
 from xml.etree import ElementTree as ET
 
@@ -30,10 +31,18 @@ class DomainModel:
 
         return self
 
-    def cpu(self, model: str | None) -> Self:
+    def cpu(self, model: str | None, features: Sequence[str]) -> Self:
         cpu = ET.SubElement(self.element, "cpu", mode="custom")
         if model is not None:
             ET.SubElement(cpu, "model").text = model
+
+        for name in features:
+            ET.SubElement(cpu, "feature", name=name, policy="require")
+
+        return self
+
+    def check_cpu(self) -> Self:
+        self._child("cpu").set("check", "partial")
 
         return self
 

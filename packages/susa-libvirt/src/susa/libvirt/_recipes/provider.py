@@ -157,6 +157,11 @@ class DomainCPU(_Model):
     model_config = pydantic.ConfigDict(title="Domain CPU")
 
     model: str | None = pydantic.Field(default=None, title="Model")
+    features: list[str] = pydantic.Field(
+        default_factory=list,
+        title="Features",
+        description="The CPU features to require on top of the model.",
+    )
 
 
 class Domain(_Model):
@@ -379,7 +384,10 @@ class Recipe(_Model):
             .silent_audio()
         )
         if domain.cpu is not None:
-            model.cpu(domain.cpu.model)
+            model.cpu(domain.cpu.model, domain.cpu.features)
+
+            if is_x86(domain.arch) and domain.cpu.features:
+                model.check_cpu()
 
         if domain.acpi:
             model.acpi()

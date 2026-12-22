@@ -257,6 +257,14 @@
                     ],
                     "default": null,
                     "title": "Model"
+                },
+                "features": {
+                    "description": "The CPU features to require on top of the model.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "title": "Features",
+                    "type": "array"
                 }
             },
             "title": "Domain CPU",
