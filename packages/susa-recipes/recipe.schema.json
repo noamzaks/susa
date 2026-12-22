@@ -154,7 +154,6 @@
             "additionalProperties": false,
             "properties": {
                 "type": {
-                    "description": "The kind of address, such as pci or virtio-mmio.",
                     "title": "Type",
                     "type": "string"
                 },
@@ -216,12 +215,6 @@
         "DomainCPU": {
             "additionalProperties": false,
             "properties": {
-                "mode": {
-                    "default": "custom",
-                    "description": "How the CPU is chosen.",
-                    "title": "Mode",
-                    "type": "string"
-                },
                 "model": {
                     "anyOf": [
                         {
@@ -232,7 +225,6 @@
                         }
                     ],
                     "default": null,
-                    "description": "The CPU model (defaults to the hypervisor's).",
                     "title": "Model"
                 }
             },
@@ -257,7 +249,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "Where the disk is on its bus (defaults to libvirt's choice).",
+                    "description": "The address on the bus.",
                     "title": "Address"
                 }
             },
