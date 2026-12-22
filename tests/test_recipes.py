@@ -1,9 +1,11 @@
 import json
+from contextlib import ExitStack
 from pathlib import Path
 
 import pydantic
 import pytest
 
+from susa.core import HOST
 from susa.recipes import Recipe
 from susa.ssh import SSH
 
@@ -23,12 +25,26 @@ def test_disk_without_image_or_size(tmp_path: Path) -> None:
 
 
 @pytest.mark.usefixtures("host")
-def test_options() -> None:
-    with Recipe.read(TESTS_PATH / "options.toml").build() as objects:
+def test_options(tmp_path: Path) -> None:
+    host = HOST.get()
+    recipe = tmp_path / "recipe.toml"
+
+    with ExitStack() as stack:
+        cd = stack.enter_context(host.temporary_path("cd.iso"))
+        host.upload_bytes(b"cd".ljust(2048), cd)
+        recipe.write_text(
+            f"""{(TESTS_PATH / "options.toml").read_text()}
+[libvirt.disks.cd]
+image = "{cd}"
+format = "raw"
+"""
+        )
+        objects = stack.enter_context(Recipe.read(recipe).build())
         r = objects["r"]
         assert isinstance(r, SSH)
 
         assert r.check("blockdev --getsize64 /dev/vda /dev/vdb").split() == [
-            str(20 * 2**30).encode(),
             str(2**30).encode(),
+            str(20 * 2**30).encode(),
         ]
+        assert r.check("cat /dev/sr0") == b"cd".ljust(2048)

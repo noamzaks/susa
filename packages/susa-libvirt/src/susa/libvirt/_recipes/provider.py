@@ -3,7 +3,7 @@ import shlex
 from collections.abc import Generator, Mapping, Sequence
 from contextlib import AbstractContextManager, ExitStack, contextmanager
 from ipaddress import IPv4Address, IPv4Interface, IPv4Network
-from typing import Annotated, ClassVar, Self
+from typing import Annotated, ClassVar, Literal, Self
 
 import pydantic
 from typing_extensions import override
@@ -49,6 +49,11 @@ class Disk(_Model):
         default=None,
         title="Image",
         description="The image's path in the images directory (defaults to a blank image).",
+    )
+    format: str = pydantic.Field(
+        default="qcow2",
+        title="Format",
+        description="The image's format, such as raw for ISOs.",
     )
     size: pydantic.ByteSize | None = pydantic.Field(
         default=None,
@@ -111,6 +116,16 @@ class DomainDisk(_Model):
 
     bus: str = pydantic.Field(
         title="Bus", description="The bus through which the disk is connected."
+    )
+    device: Literal["disk", "cdrom"] = pydantic.Field(
+        default="disk",
+        title="Device",
+        description="How the disk is exposed to the guest.",
+    )
+    boot_order: pydantic.PositiveInt | None = pydantic.Field(
+        default=None,
+        title="Boot order",
+        description="The disk's place in the boot order, from 1 (by default, only the first disk is booted).",
     )
     address: DomainAddress | None = pydantic.Field(
         default=None,
@@ -314,6 +329,7 @@ class Recipe(_Model):
         return LinkedClone(
             str(image_dir() / disk.image),
             path,
+            backing_format=disk.format,
             host=host,
             size=disk.size,
         )
@@ -368,6 +384,8 @@ class Recipe(_Model):
             model.disk(
                 images[disk_name].path,
                 disk.bus,
+                disk.device,
+                disk.boot_order,
                 address(disk.address),
             )
 

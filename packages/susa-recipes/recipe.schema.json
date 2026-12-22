@@ -16,6 +16,12 @@
                     "description": "The image's path in the images directory (defaults to a blank image).",
                     "title": "Image"
                 },
+                "format": {
+                    "default": "qcow2",
+                    "description": "The image's format, such as raw for ISOs.",
+                    "title": "Format",
+                    "type": "string"
+                },
                 "size": {
                     "anyOf": [
                         {
@@ -261,6 +267,30 @@
                     "description": "The bus through which the disk is connected.",
                     "title": "Bus",
                     "type": "string"
+                },
+                "device": {
+                    "default": "disk",
+                    "description": "How the disk is exposed to the guest.",
+                    "enum": [
+                        "disk",
+                        "cdrom"
+                    ],
+                    "title": "Device",
+                    "type": "string"
+                },
+                "boot_order": {
+                    "anyOf": [
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The disk's place in the boot order, from 1 (by default, only the first disk is booted).",
+                    "title": "Boot order"
                 },
                 "address": {
                     "anyOf": [
