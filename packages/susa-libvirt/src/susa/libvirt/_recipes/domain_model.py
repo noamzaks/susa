@@ -1,4 +1,5 @@
 import string
+from collections.abc import Mapping
 from typing import Self
 from xml.etree import ElementTree as ET
 
@@ -30,10 +31,14 @@ class DomainModel:
 
         return self
 
-    def cpu(self, model: str | None) -> Self:
-        cpu = ET.SubElement(self.element, "cpu", mode="custom")
+    def cpu(self, mode: str, model: str | None, features: Mapping[str, bool]) -> Self:
+        cpu = ET.SubElement(self.element, "cpu", mode=mode)
         if model is not None:
             ET.SubElement(cpu, "model").text = model
+
+        for name, enabled in features.items():
+            policy = "require" if enabled else "disable"
+            ET.SubElement(cpu, "feature", name=name, policy=policy)
 
         return self
 

@@ -165,7 +165,23 @@ class DomainInterface(_Model):
 class DomainCPU(_Model):
     model_config = pydantic.ConfigDict(title="Domain CPU")
 
-    model: str | None = pydantic.Field(default=None, title="Model")
+    mode: Literal["custom", "host-model", "host-passthrough", "maximum"] = (
+        pydantic.Field(
+            default="custom",
+            title="Mode",
+            description="How the CPU is chosen: by model (custom), like the host's, or with everything the hypervisor supports (maximum).",
+        )
+    )
+    model: str | None = pydantic.Field(
+        default=None,
+        title="Model",
+        description="The model of a custom CPU (defaults to the hypervisor's).",
+    )
+    features: dict[str, bool] = pydantic.Field(
+        default_factory=dict,
+        title="Features",
+        description="The CPU features to require (true) or disable (false), such as avx2.",
+    )
 
 
 class Domain(_Model):
@@ -382,7 +398,7 @@ class Recipe(_Model):
             .silent_audio()
         )
         if domain.cpu is not None:
-            model.cpu(domain.cpu.model)
+            model.cpu(domain.cpu.mode, domain.cpu.model, domain.cpu.features)
 
         if domain.acpi:
             model.acpi()

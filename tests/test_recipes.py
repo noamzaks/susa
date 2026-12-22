@@ -56,3 +56,7 @@ format = "raw"
             "machine.susa.test",
         ]
         assert b"mtu 9000" in r.check("ip link")
+
+        flags = r.check("grep -m 1 ^flags /proc/cpuinfo").split()
+        assert b"avx" in flags
+        assert b"avx2" not in flags

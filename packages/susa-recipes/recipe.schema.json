@@ -244,6 +244,18 @@
         "DomainCPU": {
             "additionalProperties": false,
             "properties": {
+                "mode": {
+                    "default": "custom",
+                    "description": "How the CPU is chosen: by model (custom), like the host's, or with everything the hypervisor supports (maximum).",
+                    "enum": [
+                        "custom",
+                        "host-model",
+                        "host-passthrough",
+                        "maximum"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                },
                 "model": {
                     "anyOf": [
                         {
@@ -254,7 +266,16 @@
                         }
                     ],
                     "default": null,
+                    "description": "The model of a custom CPU (defaults to the hypervisor's).",
                     "title": "Model"
+                },
+                "features": {
+                    "additionalProperties": {
+                        "type": "boolean"
+                    },
+                    "description": "The CPU features to require (true) or disable (false), such as avx2.",
+                    "title": "Features",
+                    "type": "object"
                 }
             },
             "title": "Domain CPU",
