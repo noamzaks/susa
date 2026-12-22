@@ -92,6 +92,32 @@
                     "description": "Whether the EFI firmware enforces Secure Boot (defaults to libvirt's choice).",
                     "title": "Secure Boot"
                 },
+                "rng": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/DomainRNG"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The random number generator.",
+                    "title": "RNG"
+                },
+                "tpm": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/DomainTPM"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The emulated TPM.",
+                    "title": "TPM"
+                },
                 "kernel": {
                     "anyOf": [
                         {
@@ -334,6 +360,42 @@
                 "model"
             ],
             "title": "Domain Interface",
+            "type": "object"
+        },
+        "DomainRNG": {
+            "additionalProperties": false,
+            "properties": {
+                "model": {
+                    "description": "The model of the RNG.",
+                    "title": "Model",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "model"
+            ],
+            "title": "Domain RNG",
+            "type": "object"
+        },
+        "DomainTPM": {
+            "additionalProperties": false,
+            "properties": {
+                "model": {
+                    "description": "The model of the TPM.",
+                    "title": "Model",
+                    "type": "string"
+                },
+                "version": {
+                    "default": "2.0",
+                    "description": "The TPM version, 1.2 or 2.0.",
+                    "title": "Version",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "model"
+            ],
+            "title": "Domain TPM",
             "type": "object"
         },
         "Interface": {

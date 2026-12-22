@@ -164,6 +164,21 @@ class DomainCPU(_Model):
     )
 
 
+class DomainRNG(_Model):
+    model_config = pydantic.ConfigDict(title="Domain RNG")
+
+    model: str = pydantic.Field(title="Model", description="The model of the RNG.")
+
+
+class DomainTPM(_Model):
+    model_config = pydantic.ConfigDict(title="Domain TPM")
+
+    model: str = pydantic.Field(title="Model", description="The model of the TPM.")
+    version: str = pydantic.Field(
+        default="2.0", title="Version", description="The TPM version, 1.2 or 2.0."
+    )
+
+
 class Domain(_Model):
     model_config = pydantic.ConfigDict(title="Domain")
 
@@ -192,6 +207,12 @@ class Domain(_Model):
         default=None,
         title="Secure Boot",
         description="Whether the EFI firmware enforces Secure Boot (defaults to libvirt's choice).",
+    )
+    rng: DomainRNG | None = pydantic.Field(
+        default=None, title="RNG", description="The random number generator."
+    )
+    tpm: DomainTPM | None = pydantic.Field(
+        default=None, title="TPM", description="The emulated TPM."
     )
     kernel: str | None = pydantic.Field(
         default=None,
@@ -400,6 +421,12 @@ class Recipe(_Model):
 
         if domain.secure_boot is not None:
             model.secure_boot(domain.secure_boot)
+
+        if domain.rng is not None:
+            model.rng(domain.rng.model)
+
+        if domain.tpm is not None:
+            model.tpm(domain.tpm.model, domain.tpm.version)
 
         if domain.kernel is not None:
             model.kernel(str(image_dir() / domain.kernel))
