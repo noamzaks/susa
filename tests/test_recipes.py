@@ -60,3 +60,7 @@ format = "raw"
         flags = r.check("grep -m 1 ^flags /proc/cpuinfo").split()
         assert b"avx" in flags
         assert b"avx2" not in flags
+
+        rng = "/sys/class/misc/hw_random/rng_available"
+        assert b"virtio_rng" in r.check(f"cat {rng}")
+        assert r.check("cat /sys/class/tpm/tpm0/tpm_version_major") == b"2\n"

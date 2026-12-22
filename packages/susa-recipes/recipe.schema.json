@@ -115,6 +115,18 @@
                     "description": "Whether the EFI firmware enforces Secure Boot (defaults to libvirt's choice).",
                     "title": "Secure Boot"
                 },
+                "rng": {
+                    "default": false,
+                    "description": "Give the guest a virtio source of entropy.",
+                    "title": "RNG",
+                    "type": "boolean"
+                },
+                "tpm": {
+                    "default": false,
+                    "description": "Emulate a TPM 2.0.",
+                    "title": "TPM",
+                    "type": "boolean"
+                },
                 "kernel": {
                     "anyOf": [
                         {

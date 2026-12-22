@@ -213,6 +213,14 @@ class Domain(_Model):
         title="Secure Boot",
         description="Whether the EFI firmware enforces Secure Boot (defaults to libvirt's choice).",
     )
+    rng: bool = pydantic.Field(
+        default=False,
+        title="RNG",
+        description="Give the guest a virtio source of entropy.",
+    )
+    tpm: bool = pydantic.Field(
+        default=False, title="TPM", description="Emulate a TPM 2.0."
+    )
     kernel: str | None = pydantic.Field(
         default=None,
         title="Kernel",
@@ -411,6 +419,12 @@ class Recipe(_Model):
 
         if domain.secure_boot is not None:
             model.secure_boot(domain.secure_boot)
+
+        if domain.rng:
+            model.rng()
+
+        if domain.tpm:
+            model.tpm()
 
         if domain.kernel is not None:
             model.kernel(str(image_dir() / domain.kernel))

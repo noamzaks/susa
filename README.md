@@ -25,7 +25,7 @@ Its current main implementer is **susa-libvirt** which can create libvirt `Domai
 
 The simplest "host" is the local host (pun not intended) which uses the files and runs commands on your local system. The **susa-container** package provides a Podman `Container` providing a host, based on an image that runs libvirt inside. The **susa-ssh** package provides an `SSH` host (probably more useful for usage with VMs, but if you really want you can also create all of your libvirt objects based on your server or your friend's PC).
 
-**susa-recipes** lets you create SUSA objects from schema-safe configuration files (e.g. JSON or TOML). Both **susa-libvirt** and **susa-ssh** provide their section of the configuration files, see [debian-13-x86_64.toml](./sessions/debian-13-x86_64.toml) for an example session.
+**susa-recipes** lets you create SUSA objects from schema-safe configuration files (e.g. JSON or TOML). Both **susa-libvirt** and **susa-ssh** provide their section of the configuration files, see [debian-13-x86_64.toml](./sessions/debian-13-x86_64.toml) for an example session and [options.toml](./tests/options.toml) for more of the libvirt options.
 
 ## Getting Started
 

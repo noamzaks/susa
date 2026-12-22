@@ -133,6 +133,18 @@ class DomainModel:
 
         return self
 
+    def rng(self) -> Self:
+        rng = ET.SubElement(self._child("devices"), "rng", model="virtio")
+        ET.SubElement(rng, "backend", model="random").text = "/dev/urandom"
+
+        return self
+
+    def tpm(self) -> Self:
+        tpm = ET.SubElement(self._child("devices"), "tpm")
+        ET.SubElement(tpm, "backend", type="emulator", version="2.0")
+
+        return self
+
     def silent_audio(self) -> Self:
         commandline = ET.SubElement(
             self.element, f"{{{DomainModel.QEMU_NAMESPACE}}}commandline"
