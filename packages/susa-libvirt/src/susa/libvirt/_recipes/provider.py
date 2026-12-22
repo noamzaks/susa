@@ -3,7 +3,7 @@ import shlex
 from collections.abc import Generator, Mapping, Sequence
 from contextlib import AbstractContextManager, ExitStack, contextmanager
 from ipaddress import IPv4Address, IPv4Interface, IPv4Network
-from typing import Annotated, ClassVar
+from typing import Annotated, ClassVar, Self
 
 import pydantic
 from typing_extensions import override
@@ -16,6 +16,7 @@ from susa.core.subnet import SubnetReservation
 from susa.libvirt._recipes.domain_model import DomainModel
 from susa.libvirt._recipes.network_model import NetworkModel
 from susa.libvirt._recipes.utilities import have_kvm, is_x86, random_name
+from susa.libvirt.blank_image import BlankImage
 from susa.libvirt.domain import Domain as DomainEntity
 from susa.libvirt.linked_clone import LinkedClone
 from susa.libvirt.network import Network as NetworkEntity
@@ -44,10 +45,23 @@ class Network(_Model):
 class Disk(_Model):
     model_config = pydantic.ConfigDict(title="Disk")
 
-    image: str = pydantic.Field(
+    image: str | None = pydantic.Field(
+        default=None,
         title="Image",
-        description="The image's path in the images directory.",
+        description="The image's path in the images directory (defaults to a blank image).",
     )
+    size: pydantic.ByteSize | None = pydantic.Field(
+        default=None,
+        title="Size",
+        description="The disk's size, such as 20GiB (defaults to the image's).",
+    )
+
+    @pydantic.model_validator(mode="after")
+    def _check_size(self) -> Self:
+        if self.image is None and self.size is None:
+            raise ValueError("A disk without an image needs a size")
+
+        return self
 
 
 class Interface(_Model):
@@ -225,19 +239,19 @@ class Recipe(_Model):
 
             directory = stack.enter_context(host.temporary_path("disks"))
             host.check(shlex.join(["mkdir", directory]))
-            clones = {
-                name: stack.enter_context(self._linked_clone(name, directory, host))
-                for name in self.disks
-            }
+            images: dict[str, LinkedClone | BlankImage] = {}
+            for name in self.disks:
+                images[name] = self._image(name, directory, host)
+                stack.enter_context(images[name])
 
             domains = {
                 name: stack.enter_context(
-                    self._domain(name, clones, network_names, macs, host)
+                    self._domain(name, images, network_names, macs, host)
                 )
                 for name in self.domains
             }
 
-            yield {**networks, **interfaces, **clones, **domains}
+            yield {**networks, **interfaces, **images, **domains}
 
     @contextmanager
     def _subnet(self, name: str, host: Host) -> Generator[IPv4Network]:
@@ -289,17 +303,25 @@ class Recipe(_Model):
 
         return NetworkEntity(uri=Recipe.URI, host=host, xml=model.build())
 
-    def _linked_clone(self, name: str, directory: str, host: Host) -> LinkedClone:
+    def _image(self, name: str, directory: str, host: Host) -> LinkedClone | BlankImage:
+        disk = self.disks[name]
+        path = f"{directory}/{name}.qcow2"
+
+        if disk.image is None:
+            assert disk.size is not None
+            return BlankImage(path, disk.size, host=host)
+
         return LinkedClone(
-            str(image_dir() / self.disks[name].image),
-            f"{directory}/{name}.qcow2",
+            str(image_dir() / disk.image),
+            path,
             host=host,
+            size=disk.size,
         )
 
     def _domain(
         self,
         name: str,
-        clones: Mapping[str, LinkedClone],
+        images: Mapping[str, LinkedClone | BlankImage],
         network_names: Mapping[str, str],
         macs: Mapping[str, str],
         host: Host,
@@ -343,7 +365,11 @@ class Recipe(_Model):
             model.cmdline(domain.cmdline)
 
         for disk_name, disk in domain.disks.items():
-            model.disk(clones[disk_name].path, disk.bus, address(disk.address))
+            model.disk(
+                images[disk_name].path,
+                disk.bus,
+                address(disk.address),
+            )
 
         for interface_name, domain_interface in domain.interfaces.items():
             interface = self.interfaces[interface_name]

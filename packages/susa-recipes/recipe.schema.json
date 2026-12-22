@@ -4,14 +4,37 @@
             "additionalProperties": false,
             "properties": {
                 "image": {
-                    "description": "The image's path in the images directory.",
-                    "title": "Image",
-                    "type": "string"
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The image's path in the images directory (defaults to a blank image).",
+                    "title": "Image"
+                },
+                "size": {
+                    "anyOf": [
+                        {
+                            "pattern": "^\\s*(\\d*\\.?\\d+)\\s*(\\w+)?",
+                            "type": "string"
+                        },
+                        {
+                            "minimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The disk's size, such as 20GiB (defaults to the image's).",
+                    "title": "Size"
                 }
             },
-            "required": [
-                "image"
-            ],
             "title": "Disk",
             "type": "object"
         },

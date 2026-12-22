@@ -15,9 +15,12 @@ class LinkedClone(Resource, SerializableDataclass):
     format: str = "qcow2"
     backing_format: str = "qcow2"
     host: Host = field(default_factory=HOST.get)
+    size: int | None = None
 
     @override
     def create(self) -> None:
+        size = [] if self.size is None else [str(self.size)]
+
         self.host.check(
             shlex.join(
                 [
@@ -31,6 +34,7 @@ class LinkedClone(Resource, SerializableDataclass):
                     "-b",
                     self.backing,
                     self.path,
+                    *size,
                 ]
             )
         )
