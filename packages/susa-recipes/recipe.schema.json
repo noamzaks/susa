@@ -368,6 +368,19 @@
                     "default": null,
                     "description": "The interface's IP (defaults to a free IP in the network's subnet).",
                     "title": "IP"
+                },
+                "hostname": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The hostname given by DHCP, which the network's DNS resolves to the interface's IP.",
+                    "title": "Hostname"
                 }
             },
             "required": [
@@ -398,6 +411,33 @@
                     "default": null,
                     "description": "The network's subnet (defaults to a free reserved subnet).",
                     "title": "Subnet"
+                },
+                "domain": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The network's DNS domain, given to its guests by DHCP.",
+                    "title": "Domain"
+                },
+                "mtu": {
+                    "anyOf": [
+                        {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The network's MTU (defaults to libvirt's choice).",
+                    "title": "MTU"
                 }
             },
             "title": "Network",

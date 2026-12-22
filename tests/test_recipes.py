@@ -5,7 +5,7 @@ from pathlib import Path
 import pydantic
 import pytest
 
-from susa.core import HOST
+from susa.core import HOST, Interface
 from susa.recipes import Recipe
 from susa.ssh import SSH
 
@@ -42,9 +42,17 @@ format = "raw"
         objects = stack.enter_context(Recipe.read(recipe).build())
         r = objects["r"]
         assert isinstance(r, SSH)
+        mi = objects["mi"]
+        assert isinstance(mi, Interface)
 
         assert r.check("blockdev --getsize64 /dev/vda /dev/vdb").split() == [
             str(2**30).encode(),
             str(20 * 2**30).encode(),
         ]
         assert r.check("cat /dev/sr0") == b"cd".ljust(2048)
+
+        assert r.check("getent hosts machine.susa.test").decode().split() == [
+            mi.ip,
+            "machine.susa.test",
+        ]
+        assert b"mtu 9000" in r.check("ip link")

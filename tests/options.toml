@@ -19,9 +19,12 @@ size = "20GiB"
 size = "1GiB"
 
 [libvirt.networks.n]
+domain = "susa.test"
+mtu = 9000
 
 [libvirt.interfaces.mi]
 network = "n"
+hostname = "machine"
 
 [ssh.r]
 interface = "mi"

@@ -40,6 +40,16 @@ class Network(_Model):
         title="Subnet",
         description="The network's subnet (defaults to a free reserved subnet).",
     )
+    domain: str | None = pydantic.Field(
+        default=None,
+        title="Domain",
+        description="The network's DNS domain, given to its guests by DHCP.",
+    )
+    mtu: pydantic.PositiveInt | None = pydantic.Field(
+        default=None,
+        title="MTU",
+        description="The network's MTU (defaults to libvirt's choice).",
+    )
 
 
 class Disk(_Model):
@@ -91,6 +101,11 @@ class Interface(_Model):
         default=None,
         title="IP",
         description="The interface's IP (defaults to a free IP in the network's subnet).",
+    )
+    hostname: str | None = pydantic.Field(
+        default=None,
+        title="Hostname",
+        description="The hostname given by DHCP, which the network's DNS resolves to the interface's IP.",
     )
 
     def mac(self) -> str:
@@ -312,9 +327,19 @@ class Recipe(_Model):
         if self.networks[name].nat:
             model.nat()
 
+        domain = self.networks[name].domain
+        if domain is not None:
+            model.domain(domain)
+
+        mtu = self.networks[name].mtu
+        if mtu is not None:
+            model.mtu(mtu)
+
         for interface_name, interface in self.interfaces.items():
             if interface.network == name:
-                model.host(macs[interface_name], ips[interface_name])
+                model.host(
+                    macs[interface_name], ips[interface_name], interface.hostname
+                )
 
         return NetworkEntity(uri=Recipe.URI, host=host, xml=model.build())
 
