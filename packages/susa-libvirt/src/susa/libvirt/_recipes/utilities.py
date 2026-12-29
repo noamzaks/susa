@@ -1,5 +1,4 @@
 import random
-import shlex
 import string
 
 from susa.core.host import Host
@@ -20,9 +19,5 @@ def have_kvm(arch: str, host: Host) -> bool:
     if host.check("uname -m").decode().strip() != arch:
         return False
 
-    result = host.run(shlex.join(["test", "-e", "/dev/kvm"]))
-    if result.returncode == 1:
-        return False
-
-    result.check_returncode()
-    return True
+    answer = host.check("if test -e /dev/kvm; then echo yes; else echo no; fi")
+    return answer.decode().strip() == "yes"
