@@ -39,6 +39,16 @@ class Network(_Model):
         title="Subnet",
         description="The network's subnet (defaults to a free reserved subnet).",
     )
+    ip: IPv4Address | None = pydantic.Field(
+        default=None,
+        title="IP",
+        description="The host's IP in the subnet (defaults to its first).",
+    )
+    dhcp: bool = pydantic.Field(
+        default=True,
+        title="DHCP",
+        description="Give the network's interfaces their IPs with DHCP.",
+    )
     domain: str | None = pydantic.Field(
         default=None,
         title="Domain",
@@ -49,6 +59,19 @@ class Network(_Model):
         title="MTU",
         description="The network's MTU (defaults to libvirt's choice).",
     )
+
+    @pydantic.model_validator(mode="after")
+    def _check_ip(self) -> Self:
+        if self.ip is None:
+            return self
+
+        if self.subnet is None:
+            raise ValueError("A network with an IP needs a subnet")
+
+        if self.ip not in self.subnet.hosts():
+            raise ValueError(f"{self.ip} isn't a host of {self.subnet}")
+
+        return self
 
 
 class Disk(_Model):
@@ -282,6 +305,24 @@ class Recipe(_Model):
         default_factory=dict, title="Interfaces"
     )
 
+    @pydantic.model_validator(mode="after")
+    def _check_interfaces(self) -> Self:
+        for name, interface in self.interfaces.items():
+            network = self.networks.get(interface.network)
+            if network is None:
+                raise ValueError(f"{name!r} has an unknown network")
+
+            if network.dhcp:
+                continue
+
+            if interface.ip is None:
+                raise ValueError(f"{name!r} needs an IP, its network has no DHCP")
+
+            if interface.hostname is not None:
+                raise ValueError(f"{name!r} has a hostname, its network has no DHCP")
+
+        return self
+
     def provides(self) -> set[str]:
         return {*self.networks, *self.interfaces, *self.disks, *self.domains}
 
@@ -295,13 +336,15 @@ class Recipe(_Model):
             ips: dict[str, IPv4Address] = {}
             for name in self.networks:
                 subnet = stack.enter_context(self._subnet(name, host))
-                gateway, *hosts = subnet.hosts()
+                hosts = list(subnet.hosts())
+                ip = self.networks[name].ip or hosts[0]
+                hosts.remove(ip)
                 ips |= self._ips(name, hosts)
                 networks[name] = stack.enter_context(
                     self._network(
                         name,
                         network_names[name],
-                        IPv4Interface(f"{gateway}/{subnet.prefixlen}"),
+                        IPv4Interface(f"{ip}/{subnet.prefixlen}"),
                         ips,
                         macs,
                         host,
@@ -356,6 +399,9 @@ class Recipe(_Model):
             ip = interface.ip
             if ip is None:
                 ip = free.pop(0)
+            elif ip not in hosts:
+                raise ValueError(f"{name!r} can't have the IP {ip} in its network")
+
             ips[name] = ip
 
         return ips
@@ -381,11 +427,13 @@ class Recipe(_Model):
         if mtu is not None:
             model.mtu(mtu)
 
-        for interface_name, interface in self.interfaces.items():
-            if interface.network == name:
-                model.host(
-                    macs[interface_name], ips[interface_name], interface.hostname
-                )
+        if self.networks[name].dhcp:
+            model.dhcp()
+            for interface_name, interface in self.interfaces.items():
+                if interface.network == name:
+                    model.host(
+                        macs[interface_name], ips[interface_name], interface.hostname
+                    )
 
         return NetworkEntity(uri=Recipe.URI, host=host, xml=model.build())
 

@@ -29,12 +29,18 @@ class NetworkModel:
         return self
 
     def ip(self, gateway: IPv4Interface) -> Self:
-        ip = ET.SubElement(
+        ET.SubElement(
             self.element,
             "ip",
             address=str(gateway.ip),
             prefix=str(gateway.network.prefixlen),
         )
+
+        return self
+
+    def dhcp(self) -> Self:
+        ip = self.element.find("ip")
+        assert ip is not None
         ET.SubElement(ip, "dhcp")
 
         return self
