@@ -45,7 +45,7 @@
                             "type": "integer"
                         }
                     ],
-                    "description": "The guest's memory, such as 1GiB.",
+                    "description": "The guest's memory.",
                     "title": "Memory"
                 },
                 "cpus": {

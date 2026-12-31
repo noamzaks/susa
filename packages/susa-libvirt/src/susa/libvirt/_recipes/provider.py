@@ -187,7 +187,7 @@ class Domain(_Model):
     )
     machine: str = pydantic.Field(title="Machine", description="The machine type.")
     memory: pydantic.ByteSize = pydantic.Field(
-        title="Memory", description="The guest's memory, such as 1GiB."
+        title="Memory", description="The guest's memory."
     )
     cpus: int = pydantic.Field(
         default=1, title="CPUs", description="The number of virtual CPUs."
