@@ -36,6 +36,11 @@ class Host(AsyncTerminalRunner, Transferrer, Serializable, ABC):
             self.check(shlex.join(["rm", "-rf", directory]))
 
 
+def resized(command: str, size: os.terminal_size) -> str:
+    resize = shlex.join(["stty", "rows", str(size.lines), "cols", str(size.columns)])
+    return f"{resize} && exec sh -c {shlex.quote(command)}"
+
+
 class LocalProcess(AsyncProcess):
     def __init__(self, command: str, process: subprocess.Popen[bytes]) -> None:
         self._command = command
@@ -104,10 +109,7 @@ class LocalHost(Host, SerializableDataclass):
         self, command: str, size: os.terminal_size | None = None
     ) -> AsyncProcess:
         if size is not None:
-            resize = shlex.join(
-                ["stty", "rows", str(size.lines), "cols", str(size.columns)]
-            )
-            command = f"{resize} && exec sh -c {shlex.quote(command)}"
+            command = resized(command, size)
 
         return self.start(
             shlex.join(
