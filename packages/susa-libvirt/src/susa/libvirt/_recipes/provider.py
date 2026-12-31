@@ -63,6 +63,23 @@ class Disk(_Model):
         title="Format",
         description="The image's format.",
     )
+    new: bool = pydantic.Field(
+        default=False,
+        title="New",
+        description="Start with an empty disk, committing it creates the image.",
+    )
+    size: pydantic.ByteSize | None = pydantic.Field(
+        default=None,
+        title="Size",
+        description="The disk's size (defaults to the image's).",
+    )
+
+    @pydantic.model_validator(mode="after")
+    def _check_size(self) -> Self:
+        if self.new and self.size is None:
+            raise ValueError("A new disk needs a size")
+
+        return self
 
 
 class Interface(_Model):
@@ -380,6 +397,8 @@ class Recipe(_Model):
             f"{directory}/{name}.qcow2",
             backing_format=disk.format,
             host=host,
+            new=disk.new,
+            size=disk.size,
         )
 
     def _domain(

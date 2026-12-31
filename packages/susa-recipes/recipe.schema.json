@@ -13,6 +13,30 @@
                     "description": "The image's format.",
                     "title": "Format",
                     "type": "string"
+                },
+                "new": {
+                    "default": false,
+                    "description": "Start with an empty disk, committing it creates the image.",
+                    "title": "New",
+                    "type": "boolean"
+                },
+                "size": {
+                    "anyOf": [
+                        {
+                            "pattern": "^\\s*(\\d*\\.?\\d+)\\s*(\\w+)?",
+                            "type": "string"
+                        },
+                        {
+                            "minimum": 0,
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The disk's size (defaults to the image's).",
+                    "title": "Size"
                 }
             },
             "required": [

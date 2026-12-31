@@ -15,9 +15,19 @@ class LinkedClone(Resource, SerializableDataclass):
     format: str = "qcow2"
     backing_format: str = "qcow2"
     host: Host = field(default_factory=HOST.get)
+    new: bool = False
+    size: int | None = None
 
     @override
     def create(self) -> None:
+        backing = ["-F", self.backing_format, "-b", self.backing]
+        if self.new:
+            backing = []
+
+        size: list[str] = []
+        if self.size is not None:
+            size = [str(self.size)]
+
         self.host.check(
             shlex.join(
                 [
@@ -26,11 +36,9 @@ class LinkedClone(Resource, SerializableDataclass):
                     "-q",
                     "-f",
                     self.format,
-                    "-F",
-                    self.backing_format,
-                    "-b",
-                    self.backing,
+                    *backing,
                     self.path,
+                    *size,
                 ]
             )
         )
@@ -40,6 +48,9 @@ class LinkedClone(Resource, SerializableDataclass):
         self.host.check(shlex.join(["rm", self.path]))
 
     def commit(self, path: str | None = None) -> None:
+        if path is None and self.new:
+            path = self.backing
+
         if path is None:
             self.host.check(
                 shlex.join(["qemu-img", "commit", "-q", "-f", self.format, self.path])
