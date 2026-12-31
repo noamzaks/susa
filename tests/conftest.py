@@ -11,8 +11,8 @@ SESSIONS_PATH = ROOT_PATH / "sessions"
 
 
 @pytest.fixture(
-    params=sorted(SESSIONS_PATH.glob("*.toml")),
-    ids=lambda path: path.stem,
+    params=sorted(SESSIONS_PATH.glob("*.susa.toml")),
+    ids=lambda path: path.name.removesuffix(".susa.toml"),
 )
 def session(request: pytest.FixtureRequest) -> Path:
     assert isinstance(request.param, Path)

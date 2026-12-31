@@ -374,7 +374,7 @@ def session_recipe(
 
 
 def session(name: str) -> dict[str, Any]:
-    path = Path(__file__).parents[1] / "sessions" / f"{name}.toml"
+    path = Path(__file__).parents[1] / "sessions" / f"{name}.susa.toml"
     return tomllib.loads(path.read_text())
 
 

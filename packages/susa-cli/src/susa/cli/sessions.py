@@ -26,12 +26,12 @@ from susa.recipes import Recipe
 def start(recipe: Path) -> None:
     """Start a session from a recipe and open IPython with its objects."""
     with ExitStack() as stack:
-        with _progress(f"Creating {recipe.stem}"):
+        with _progress(f"Creating {_name(recipe)}"):
             objects = stack.enter_context(_session(recipe))
 
         _ipython(objects)
 
-        with _progress(f"Destroying {recipe.stem}"):
+        with _progress(f"Destroying {_name(recipe)}"):
             stack.close()
 
 
@@ -65,6 +65,10 @@ def ps(as_json: bool) -> None:
     Console().print(table)
 
 
+def _name(recipe: Path) -> str:
+    return recipe.stem.removesuffix(".susa")
+
+
 def _ipython(objects: Mapping[str, Serializable]) -> None:
     import IPython
 
@@ -76,7 +80,7 @@ def _session(recipe: Path) -> Generator[Mapping[str, Serializable]]:
     parsed = Recipe.read(recipe)
 
     with (
-        Session.create(recipe.stem) as session,
+        Session.create(_name(recipe)) as session,
         Container() as container,
         HOST.set(container.inside),
         parsed.build() as objects,
