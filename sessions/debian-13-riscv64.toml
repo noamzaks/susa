@@ -1,3 +1,5 @@
+#:schema ../packages/susa-recipes/recipe.schema.json
+
 [libvirt.domains.m]
 arch = "riscv64"
 machine = "virt"
