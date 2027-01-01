@@ -95,10 +95,12 @@ class Container(Resource, SerializableDataclass):
         return self._test(["podman", "--remote", "image", "exists", self.image])
 
     def _test(self, command: Sequence[str]) -> bool:
-        answer = self.host.check(
+        output = self.host.check(
             f"{shlex.join(command)} && echo yes || {{ test $? = 1 && echo no; }}"
         )
-        return answer.decode().strip() == "yes"
+        answer = output.decode().strip()
+        assert answer in ("yes", "no"), answer
+        return answer == "yes"
 
     def _build_image(self) -> None:
         with self.host.temporary_path("image") as context:

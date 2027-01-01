@@ -19,5 +19,7 @@ def have_kvm(arch: str, host: Host) -> bool:
     if host.check("uname -m").decode().strip() != arch:
         return False
 
-    answer = host.check("if test -e /dev/kvm; then echo yes; else echo no; fi")
-    return answer.decode().strip() == "yes"
+    output = host.check("if test -e /dev/kvm; then echo yes; else echo no; fi")
+    answer = output.decode().strip()
+    assert answer in ("yes", "no"), answer
+    return answer == "yes"
