@@ -2,7 +2,7 @@
 name = "susa-workspace"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["susa-cli", "susa-container[susa-recipes]", "susa-core", "susa-libvirt[susa-recipes]", "susa-recipes", "susa-ssh[susa-recipes]"]
+dependencies = ["susa-cli", "susa-container[susa-recipes]", "susa-core", "susa-kubernetes", "susa-libvirt[susa-recipes]", "susa-recipes", "susa-ssh[susa-recipes]"]
 
 [tool.uv]
 package = false
@@ -14,6 +14,7 @@ members = ["packages/*"]
 susa-cli = { workspace = true }
 susa-container = { workspace = true }
 susa-core = { workspace = true }
+susa-kubernetes = { workspace = true }
 susa-libvirt = { workspace = true }
 susa-recipes = { workspace = true }
 susa-ssh = { workspace = true }
@@ -26,6 +27,7 @@ mypy_path = [
     "packages/susa-cli/src",
     "packages/susa-container/src",
     "packages/susa-core/src",
+    "packages/susa-kubernetes/src",
     "packages/susa-libvirt/src",
     "packages/susa-recipes/src",
     "packages/susa-ssh/src",

@@ -11,6 +11,7 @@ members = [
     "susa-cli",
     "susa-container",
     "susa-core",
+    "susa-kubernetes",
     "susa-libvirt",
     "susa-recipes",
     "susa-ssh",
@@ -999,6 +1000,21 @@ dependencies = [
 requires-dist = [{ name = "typing-extensions", specifier = ">=4.6.0" }]
 
 [[package]]
+name = "susa-kubernetes"
+version = "0.1.0"
+source = { editable = "packages/susa-kubernetes" }
+dependencies = [
+    { name = "susa-core" },
+    { name = "typing-extensions" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "susa-core", editable = "packages/susa-core" },
+    { name = "typing-extensions", specifier = ">=4.6.0" },
+]
+
+[[package]]
 name = "susa-libvirt"
 version = "0.1.0"
 source = { editable = "packages/susa-libvirt" }
@@ -1067,6 +1083,7 @@ dependencies = [
     { name = "susa-cli" },
     { name = "susa-container", extra = ["susa-recipes"] },
     { name = "susa-core" },
+    { name = "susa-kubernetes" },
     { name = "susa-libvirt", extra = ["susa-recipes"] },
     { name = "susa-recipes" },
     { name = "susa-ssh", extra = ["susa-recipes"] },
@@ -1087,6 +1104,7 @@ requires-dist = [
     { name = "susa-cli", editable = "packages/susa-cli" },
     { name = "susa-container", extras = ["susa-recipes"], editable = "packages/susa-container" },
     { name = "susa-core", editable = "packages/susa-core" },
+    { name = "susa-kubernetes", editable = "packages/susa-kubernetes" },
     { name = "susa-libvirt", extras = ["susa-recipes"], editable = "packages/susa-libvirt" },
     { name = "susa-recipes", editable = "packages/susa-recipes" },
     { name = "susa-ssh", extras = ["susa-recipes"], editable = "packages/susa-ssh" },
