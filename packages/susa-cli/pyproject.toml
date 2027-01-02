@@ -9,7 +9,6 @@ dependencies = [
     "ipython>=8.10",
     "rich>=13.0.0",
     "rich-click>=1.8.9",
-    "susa-container",
     "susa-core",
     "susa-recipes",
     "typing-extensions>=4.6.0",

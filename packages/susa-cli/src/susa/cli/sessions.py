@@ -16,18 +16,23 @@ from rich.progress import (
 from rich.table import Table
 
 from susa.cli._utilities import get_session
-from susa.container import Container
-from susa.core import HOST, Serializable, Session
+from susa.core import HOST, Host, Serializable, Session
 from susa.recipes import Recipe
 
 
 @rich_click.command()
 @click.argument("recipe", type=click.Path(exists=True, dir_okay=False, path_type=Path))
-def start(recipe: Path) -> None:
+@click.option(
+    "--host",
+    "host_recipe",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    help="A recipe with the host to use (defaults to this machine).",
+)
+def start(recipe: Path, host_recipe: Path | None) -> None:
     """Start a session from a recipe and open IPython with its objects."""
     with ExitStack() as stack:
         with _progress(f"Creating {_name(recipe)}"):
-            objects = stack.enter_context(_session(recipe))
+            objects = stack.enter_context(_session(recipe, host_recipe))
 
         _ipython(objects)
 
@@ -76,17 +81,40 @@ def _ipython(objects: Mapping[str, Serializable]) -> None:
 
 
 @contextmanager
-def _session(recipe: Path) -> Generator[Mapping[str, Serializable]]:
+def _session(
+    recipe: Path, host_recipe: Path | None
+) -> Generator[Mapping[str, Serializable]]:
     parsed = Recipe.read(recipe)
+    if host_recipe is not None:
+        shared = parsed.provides() & Recipe.read(host_recipe).provides()
+        if shared:
+            raise click.UsageError(f"Both recipes define {', '.join(sorted(shared))}")
 
     with (
         Session.create(_name(recipe)) as session,
-        Container() as container,
-        HOST.set(container.inside),
-        parsed.build() as objects,
+        _host(host_recipe) as (host, host_objects),
+        HOST.set(host),
+        parsed.build() as session_objects,
     ):
+        objects = {**host_objects, **session_objects}
         session.dump(objects)
         yield objects
+
+
+@contextmanager
+def _host(
+    recipe: Path | None,
+) -> Generator[tuple[Host, Mapping[str, Serializable]]]:
+    if recipe is None:
+        yield HOST.get(), {}
+        return
+
+    with Recipe.read(recipe).build() as objects:
+        hosts = [value for value in objects.values() if isinstance(value, Host)]
+        if len(hosts) != 1:
+            raise click.UsageError(f"Expected one host in {recipe}, got {len(hosts)}")
+
+        yield hosts[0], objects
 
 
 @contextmanager

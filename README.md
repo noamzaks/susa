@@ -57,6 +57,8 @@ uv run susa completions fish --install
 
 # Start a session from a recipe and get IPython with its objects (m, n, r, ...).
 uv run susa start sessions/debian-13-x86_64.susa.toml
+# Or start it in a container (or any other host with a recipe).
+uv run susa start --host hosts/container.susa.toml sessions/debian-13-x86_64.susa.toml
 # In another terminal, list the running sessions and their objects.
 uv run susa ps
 # Choose the session (or a unique part of its name), here or with -s before each command.

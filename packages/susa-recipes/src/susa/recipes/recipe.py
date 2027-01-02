@@ -47,15 +47,17 @@ class Recipe(Serializable):
 
         return Recipe(Recipe._sections(data))
 
+    def provides(self) -> set[str]:
+        return {
+            object_name
+            for provider in self._section_providers().values()
+            for object_name in provider.provides()
+        }
+
     @contextmanager
     def build(self, host: Host | None = None) -> Generator[dict[str, Serializable]]:
         host = host or HOST.get()
-
-        provider_classes = Recipe._providers()
-        sections = Recipe._sections(self.__getstate__())
-        providers = {
-            name: provider_classes[name](section) for name, section in sections.items()
-        }
+        providers = self._section_providers()
         owners = {
             object_name: name
             for name, provider in providers.items()
@@ -84,6 +86,13 @@ class Recipe(Serializable):
     @override
     def __setstate__(self, state: JSONLike) -> None:
         object.__setattr__(self, "sections", Recipe._sections(state))
+
+    def _section_providers(self) -> dict[str, RecipeProvider[pydantic.BaseModel]]:
+        provider_classes = Recipe._providers()
+        sections = Recipe._sections(self.__getstate__())
+        return {
+            name: provider_classes[name](section) for name, section in sections.items()
+        }
 
     @staticmethod
     def _sections(data: JSONLike) -> dict[str, pydantic.BaseModel]:
