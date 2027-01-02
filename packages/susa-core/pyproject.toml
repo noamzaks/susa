@@ -3,7 +3,7 @@ name = "susa-core"
 version = "0.1.0"
 description = "SUSA's contracts"
 authors = [{ name = "Noam Zaks", email = "noam@noamzaks.com" }]
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 dependencies = ["typing-extensions>=4.6.0"]
 
 [build-system]

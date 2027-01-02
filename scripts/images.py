@@ -6,8 +6,8 @@ import os
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
-import tomllib
 import urllib.request
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -22,6 +22,11 @@ from susa.core.paths import image_dir
 from susa.core.serializable import Serializable
 from susa.libvirt import Domain
 from susa.recipes import Recipe
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 Found = TypeVar("Found", bound=Serializable)
 
@@ -202,7 +207,11 @@ def download(source: Download, directory: Path) -> Path:
     urllib.request.urlretrieve(source.url, partial)
 
     with partial.open("rb") as file:
-        digest = hashlib.file_digest(file, "sha256").hexdigest()
+        sha256 = hashlib.sha256()
+        while chunk := file.read(1 << 20):
+            sha256.update(chunk)
+
+    digest = sha256.hexdigest()
     if digest != source.sha256:
         partial.unlink()
         raise ValueError(

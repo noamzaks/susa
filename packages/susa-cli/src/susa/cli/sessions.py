@@ -72,7 +72,9 @@ def _name(recipe: Path) -> str:
 def _ipython(objects: Mapping[str, Serializable]) -> None:
     import IPython
 
-    IPython.start_ipython(argv=[], user_ns=dict(objects), display_banner=False)
+    IPython.start_ipython(  # type: ignore[no-untyped-call] # pyright: ignore[reportUnknownMemberType]
+        argv=[], user_ns=dict(objects), display_banner=False
+    )
 
 
 @contextmanager

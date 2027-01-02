@@ -3,7 +3,7 @@ name = "susa-container"
 version = "0.1.0"
 description = "SUSA's containers"
 authors = [{ name = "Noam Zaks", email = "noam@noamzaks.com" }]
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 dependencies = ["susa-core", "typing-extensions>=4.6.0"]
 
 [build-system]

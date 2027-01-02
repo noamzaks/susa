@@ -1,8 +1,9 @@
 import random
 from ipaddress import IPv4Address, IPv4Network
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal
 
 import pydantic
+from typing_extensions import Self
 
 
 class _Model(pydantic.BaseModel):

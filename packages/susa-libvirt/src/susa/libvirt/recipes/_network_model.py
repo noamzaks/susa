@@ -1,6 +1,7 @@
 from ipaddress import IPv4Address, IPv4Interface
-from typing import Self
 from xml.etree import ElementTree as ET
+
+from typing_extensions import Self
 
 
 class NetworkModel:

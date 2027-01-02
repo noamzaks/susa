@@ -1,7 +1,8 @@
 import string
 from collections.abc import Sequence
-from typing import Self
 from xml.etree import ElementTree as ET
+
+from typing_extensions import Self
 
 from susa.libvirt.recipes._utilities import random_name
 

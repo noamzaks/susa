@@ -12,7 +12,6 @@ JSONLike: TypeAlias = (
 
 
 class Serializable(ABC):
-    @override
     @abstractmethod
     def __getstate__(self) -> JSONLike: ...
 

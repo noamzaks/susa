@@ -1,6 +1,6 @@
 import importlib.metadata
 import json
-import tomllib
+import sys
 from collections.abc import Generator, Mapping
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
@@ -13,6 +13,11 @@ from typing_extensions import override
 
 from susa.core import HOST, Host, JSONLike, Serializable
 from susa.recipes.provider import RecipeProvider
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 
 @dataclass(frozen=True)

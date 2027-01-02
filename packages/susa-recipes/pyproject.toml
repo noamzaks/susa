@@ -3,8 +3,13 @@ name = "susa-recipes"
 version = "0.1.0"
 description = "Create SUSA objects from schema-safe configuration files"
 authors = [{ name = "Noam Zaks", email = "noam@noamzaks.com" }]
-requires-python = ">=3.11"
-dependencies = ["pydantic>=2.9.0", "susa-core", "typing-extensions>=4.6.0"]
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.9.0",
+    "susa-core",
+    "tomli>=2.0.0; python_version < '3.11'",
+    "typing-extensions>=4.6.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.11.7,<0.13.0"]

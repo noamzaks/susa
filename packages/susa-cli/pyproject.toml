@@ -3,7 +3,7 @@ name = "susa-cli"
 version = "0.1.0"
 description = "SUSA's command line"
 authors = [{ name = "Noam Zaks", email = "noam@noamzaks.com" }]
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 dependencies = [
     "click>=8.5.0",
     "ipython>=8.10",

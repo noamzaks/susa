@@ -7,6 +7,7 @@ import threading
 import tty
 from collections.abc import Callable, Generator
 from concurrent.futures import Future
+from concurrent.futures import TimeoutError as FutureTimeoutError
 from contextlib import contextmanager, nullcontext
 from typing import IO, TypeVar
 
@@ -53,7 +54,7 @@ def read_until(
 
     try:
         _run_in_thread(read).result(timeout)
-    except TimeoutError as error:
+    except FutureTimeoutError as error:
         assert timeout is not None
         raise StreamTimeoutError(expected, bytes(received), timeout) from error
 
