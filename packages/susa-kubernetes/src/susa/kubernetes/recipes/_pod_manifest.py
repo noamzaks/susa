@@ -10,6 +10,7 @@ def pod_manifest(
     image: str,
     resources: Mapping[str, str],
     node_selector: Mapping[str, str],
+    interfaces: Mapping[str, str],
 ) -> str:
     images = str(image_dir())
     init = """
@@ -18,11 +19,24 @@ mount -t cgroup2 cgroup2 /sys/fs/cgroup
 exec /sbin/init
 """
 
+    annotations: dict[str, str] = {}
+    if interfaces:
+        annotations["k8s.v1.cni.cncf.io/networks"] = json.dumps(
+            [
+                {"name": network, "interface": interface}
+                for interface, network in interfaces.items()
+            ]
+        )
+
     return json.dumps(
         {
             "apiVersion": "v1",
             "kind": "Pod",
-            "metadata": {"name": name, "namespace": namespace},
+            "metadata": {
+                "name": name,
+                "namespace": namespace,
+                "annotations": annotations,
+            },
             "spec": {
                 "restartPolicy": "Never",
                 "terminationGracePeriodSeconds": 1,

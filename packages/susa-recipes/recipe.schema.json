@@ -489,6 +489,7 @@
             "title": "Interface",
             "type": "object"
         },
+        "JsonValue": {},
         "Network": {
             "additionalProperties": false,
             "properties": {
@@ -596,12 +597,53 @@
                     "$ref": "#/$defs/PodNode",
                     "description": "The node to run the pod on.",
                     "title": "Node"
+                },
+                "interfaces": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/PodInterface"
+                    },
+                    "description": "The interfaces to add to the pod with Multus.",
+                    "title": "Interfaces",
+                    "type": "object"
                 }
             },
             "required": [
                 "image"
             ],
             "title": "Pod",
+            "type": "object"
+        },
+        "PodInterface": {
+            "additionalProperties": false,
+            "properties": {
+                "network": {
+                    "description": "The network the interface is connected to.",
+                    "title": "Network",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "network"
+            ],
+            "title": "Pod Interface",
+            "type": "object"
+        },
+        "PodNetwork": {
+            "additionalProperties": false,
+            "properties": {
+                "config": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/JsonValue"
+                    },
+                    "description": "The CNI configuration of the network.",
+                    "title": "Config",
+                    "type": "object"
+                }
+            },
+            "required": [
+                "config"
+            ],
+            "title": "Pod Network",
             "type": "object"
         },
         "PodNode": {
@@ -690,6 +732,13 @@
                     "description": "The namespace to create the objects in.",
                     "title": "Namespace",
                     "type": "string"
+                },
+                "networks": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/PodNetwork"
+                    },
+                    "title": "Networks",
+                    "type": "object"
                 },
                 "pods": {
                     "additionalProperties": {

@@ -1,3 +1,4 @@
+import json
 import os
 import shlex
 from dataclasses import dataclass
@@ -8,6 +9,7 @@ from typing_extensions import override
 
 from susa.core.deadline import Deadline
 from susa.core.host import Host, resized
+from susa.core.interface import BasicInterface
 from susa.core.runner import AsyncProcess
 from susa.kubernetes._entity import Entity as _Entity
 
@@ -35,6 +37,19 @@ class Pod(_Entity, Host):
         except BaseException:
             self.destroy()
             raise
+
+    def interface(self, name: str) -> BasicInterface:
+        show = shlex.join(["ip", "-json", "address", "show", "dev", name])
+        interface = json.loads(self.check(show))[0]
+        ips = [
+            address["local"]
+            for address in interface["addr_info"]
+            if address["family"] == "inet"
+        ]
+
+        return BasicInterface(
+            _mac=interface["address"], _ip=ips[0] if ips else None, _name=name
+        )
 
     @override
     def start(self, command: str) -> AsyncProcess:
