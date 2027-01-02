@@ -77,3 +77,48 @@ uv run susa serial m
 uv run susa sniff n | tcpdump -nr -
 uv run susa sniff n | wireshark -k -i -
 ```
+
+## Kubernetes
+
+**susa-kubernetes** runs sessions inside a pod of an existing cluster. It requires:
+
+- **kubectl** on the machine running SUSA, of the cluster's version (give or take one minor version), and a context for the cluster in its configuration:
+
+    ```bash
+    sudo dnf install kubernetes1.34-client
+    kubectl config get-contexts
+    ```
+
+- **A namespace** which allows privileged pods, because the pod runs its own systemd and libvirt:
+
+    ```bash
+    kubectl create namespace susa
+    kubectl label namespace susa pod-security.kubernetes.io/enforce=privileged
+    ```
+
+- **Permissions** in the namespace to `create`, `delete`, `get`, `list` and `watch` `pods` (and `network-attachment-definitions`, for networks), and to `create` and `get` `pods/exec`.
+- **Nodes** with cgroup v2 and the machines' disk images in `/var/opt/machines`. The directory must exist, otherwise the pod doesn't start. Machines are much faster on nodes with `/dev/kvm`.
+- **The SUSA image** in a registry the nodes can pull from. The first `susa start` with `--host hosts/container.susa.toml` builds it:
+
+    ```bash
+    podman push susa:2 registry.example.com/susa:2
+    ```
+
+- **[Multus](https://github.com/k8snetworkplumbingwg/multus-cni)** in the cluster, only for recipes with `kubernetes.networks`, along with the CNI plugins they use.
+
+Then write a recipe with the pod, for example `pod.susa.toml`:
+
+```toml
+[kubernetes]
+context = "my-cluster"
+namespace = "susa"
+
+[kubernetes.pods.p]
+image = "registry.example.com/susa:2"
+```
+
+And start a session in it:
+
+```bash
+uv run susa start --host pod.susa.toml sessions/debian-13-x86_64.susa.toml
+```
