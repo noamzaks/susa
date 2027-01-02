@@ -576,6 +576,49 @@
             "title": "Network",
             "type": "object"
         },
+        "Pod": {
+            "additionalProperties": false,
+            "properties": {
+                "image": {
+                    "description": "The SUSA image, in a registry the cluster can use.",
+                    "title": "Image",
+                    "type": "string"
+                },
+                "resources": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "The resources to reserve, which are also the limits.",
+                    "title": "Resources",
+                    "type": "object"
+                },
+                "node": {
+                    "$ref": "#/$defs/PodNode",
+                    "description": "The node to run the pod on.",
+                    "title": "Node"
+                }
+            },
+            "required": [
+                "image"
+            ],
+            "title": "Pod",
+            "type": "object"
+        },
+        "PodNode": {
+            "additionalProperties": false,
+            "properties": {
+                "selector": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "The labels the node must have.",
+                    "title": "Selector",
+                    "type": "object"
+                }
+            },
+            "title": "Pod Node",
+            "type": "object"
+        },
         "SSH": {
             "additionalProperties": false,
             "properties": {
@@ -635,6 +678,34 @@
             "title": "Container",
             "type": "object"
         },
+        "susa__kubernetes__recipes__Recipe": {
+            "additionalProperties": false,
+            "properties": {
+                "context": {
+                    "description": "The kubectl context of the cluster.",
+                    "title": "Context",
+                    "type": "string"
+                },
+                "namespace": {
+                    "description": "The namespace to create the objects in.",
+                    "title": "Namespace",
+                    "type": "string"
+                },
+                "pods": {
+                    "additionalProperties": {
+                        "$ref": "#/$defs/Pod"
+                    },
+                    "title": "Pods",
+                    "type": "object"
+                }
+            },
+            "required": [
+                "context",
+                "namespace"
+            ],
+            "title": "Recipe",
+            "type": "object"
+        },
         "susa__libvirt__recipes__Recipe": {
             "additionalProperties": false,
             "properties": {
@@ -683,6 +754,10 @@
     "properties": {
         "container": {
             "$ref": "#/$defs/susa__container__recipes__Recipe",
+            "default": null
+        },
+        "kubernetes": {
+            "$ref": "#/$defs/susa__kubernetes__recipes__Recipe",
             "default": null
         },
         "libvirt": {
