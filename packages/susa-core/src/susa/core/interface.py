@@ -15,11 +15,16 @@ class Interface(ABC):
     @abstractmethod
     def ip(self) -> str | None: ...
 
+    @property
+    @abstractmethod
+    def name(self) -> str | None: ...
+
 
 @dataclass(frozen=True)
 class BasicInterface(Interface, SerializableDataclass):
     _mac: str
     _ip: str | None
+    _name: str | None = None
 
     @property
     @override
@@ -30,6 +35,11 @@ class BasicInterface(Interface, SerializableDataclass):
     @override
     def ip(self) -> str | None:
         return self._ip
+
+    @property
+    @override
+    def name(self) -> str | None:
+        return self._name
 
 
 class Addressable(ABC):

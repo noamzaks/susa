@@ -4,6 +4,7 @@ from functools import cached_property
 
 from typing_extensions import override
 
+from susa.core.interface import Interface
 from susa.core.resource import Resource
 from susa.core.runner import ProcessIO
 from susa.core.sniff import Sniffable
@@ -26,6 +27,14 @@ class Network(_Entity, Resource, Sniffable):
     @override
     def destroy(self) -> None:
         self._virsh("net-destroy", self._name)
+
+    def connect(self, interface: Interface) -> None:
+        if interface.name is None:
+            raise ValueError("Can't connect an interface without a name")
+
+        self.host.check(
+            shlex.join(["ip", "link", "set", interface.name, "master", self._bridge])
+        )
 
     @override
     def sniffer(self) -> ProcessIO:

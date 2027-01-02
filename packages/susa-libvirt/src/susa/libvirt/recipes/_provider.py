@@ -7,7 +7,7 @@ from typing import ClassVar
 from typing_extensions import override
 
 from susa.core.host import Host
-from susa.core.interface import BasicInterface
+from susa.core.interface import BasicInterface, Interface
 from susa.core.paths import image_dir
 from susa.core.serializable import Serializable
 from susa.core.subnet import SubnetReservation
@@ -40,7 +40,11 @@ class RecipeProvider(BaseRecipeProvider[Recipe]):
 
     @override
     def requires(self) -> set[str]:
-        return set()
+        return {
+            network.uplink
+            for network in self.section.networks.values()
+            if network.uplink is not None
+        }
 
     @override
     @contextmanager
@@ -71,6 +75,12 @@ class RecipeProvider(BaseRecipeProvider[Recipe]):
                         host,
                     )
                 )
+
+                uplink = self.section.networks[name].uplink
+                if uplink is not None:
+                    interface = objects[uplink]
+                    assert isinstance(interface, Interface)
+                    networks[name].connect(interface)
 
             interfaces = {
                 name: BasicInterface(_mac=macs[name], _ip=str(ips[name]))

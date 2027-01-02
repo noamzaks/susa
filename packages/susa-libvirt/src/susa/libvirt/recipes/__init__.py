@@ -42,6 +42,11 @@ class Network(_Model):
         title="MTU",
         description="The network's MTU (defaults to libvirt's choice).",
     )
+    uplink: str | None = pydantic.Field(
+        default=None,
+        title="Uplink",
+        description="The name of an interface from the host's recipe to connect to the network.",
+    )
 
     @pydantic.model_validator(mode="after")
     def _check_ip(self) -> Self:

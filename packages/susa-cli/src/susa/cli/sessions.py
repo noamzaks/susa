@@ -94,7 +94,7 @@ def _session(
         Session.create(_name(recipe)) as session,
         _host(host_recipe) as (host, host_objects),
         HOST.set(host),
-        parsed.build() as session_objects,
+        parsed.build(existing=host_objects) as session_objects,
     ):
         objects = {**host_objects, **session_objects}
         session.dump(objects)

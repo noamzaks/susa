@@ -55,23 +55,33 @@ class Recipe(Serializable):
         }
 
     @contextmanager
-    def build(self, host: Host | None = None) -> Generator[dict[str, Serializable]]:
+    def build(
+        self,
+        host: Host | None = None,
+        existing: Mapping[str, Serializable] | None = None,
+    ) -> Generator[dict[str, Serializable]]:
         host = host or HOST.get()
+        existing = existing or {}
         providers = self._section_providers()
         owners = {
             object_name: name
             for name, provider in providers.items()
             for object_name in provider.provides()
         }
-        graph = {
-            name: {owners[requirement] for requirement in provider.requires()}
-            for name, provider in providers.items()
-        }
+
+        graph: dict[str, set[str]] = {}
+        for name, provider in providers.items():
+            requirements = provider.requires() - existing.keys()
+            unknown = requirements - owners.keys()
+            if unknown:
+                raise ValueError(f"{name!r} needs unknown {', '.join(sorted(unknown))}")
+
+            graph[name] = {owners[requirement] for requirement in requirements}
 
         objects: dict[str, Serializable] = {}
         with ExitStack() as stack:
             for name in TopologicalSorter(graph).static_order():
-                built = providers[name].build(objects, host)
+                built = providers[name].build({**existing, **objects}, host)
                 objects |= stack.enter_context(built)
 
             yield {"_recipe": self, **objects}

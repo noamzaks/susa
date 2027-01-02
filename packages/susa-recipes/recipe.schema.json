@@ -558,6 +558,19 @@
                     "default": null,
                     "description": "The network's MTU (defaults to libvirt's choice).",
                     "title": "MTU"
+                },
+                "uplink": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The name of an interface from the host's recipe to connect to the network.",
+                    "title": "Uplink"
                 }
             },
             "title": "Network",
