@@ -9,7 +9,7 @@ from susa.core.serializable import SerializableDataclass
 class Interface(ABC):
     @property
     @abstractmethod
-    def mac(self) -> str: ...
+    def mac(self) -> str | None: ...
 
     @property
     @abstractmethod
@@ -22,13 +22,13 @@ class Interface(ABC):
 
 @dataclass(frozen=True)
 class BasicInterface(Interface, SerializableDataclass):
-    _mac: str
-    _ip: str | None
+    _mac: str | None = None
+    _ip: str | None = None
     _name: str | None = None
 
     @property
     @override
-    def mac(self) -> str:
+    def mac(self) -> str | None:
         return self._mac
 
     @property
