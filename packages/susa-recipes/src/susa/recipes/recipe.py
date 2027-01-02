@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pydantic
+import tomli_w
 from typing_extensions import override
 
 from susa.core import HOST, Host, JSONLike, Serializable
@@ -46,6 +47,22 @@ class Recipe(Serializable):
                 )
 
         return Recipe(Recipe._sections(data))
+
+    def write(self, path: Path) -> None:
+        data = {
+            name: section.model_dump(mode="json", exclude_defaults=True)
+            for name, section in self.sections.items()
+        }
+
+        match path.suffix:
+            case ".toml":
+                path.write_text(tomli_w.dumps(data))
+            case ".json":
+                path.write_text(json.dumps(data, indent=4))
+            case _:
+                raise ValueError(
+                    f"Unknown configuration file extension {path.suffix!r}"
+                )
 
     def provides(self) -> set[str]:
         return {
