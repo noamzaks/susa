@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from subprocess import TimeoutExpired
 
 import pytest
 
@@ -17,3 +18,7 @@ def test_sanity(session: Path) -> None:
         process = r.terminal("stty size", os.terminal_size((132, 43)))
         assert process.stdout.read() == b"43 132\r\n"
         assert process.complete().returncode == 0
+
+        r.start("sleep 1000").kill_and_complete()
+        with pytest.raises(TimeoutExpired):
+            r.run("sleep 1000", timeout=1)

@@ -1,13 +1,12 @@
 import io
 import os
 from abc import ABC, abstractmethod
-from concurrent.futures import ThreadPoolExecutor
-from subprocess import CalledProcessError, CompletedProcess, TimeoutExpired
+from subprocess import CalledProcessError, CompletedProcess
 from typing import IO, BinaryIO
 
 from typing_extensions import Buffer, override
 
-from susa.core.stream import StreamEndedError, read_until
+from susa.core.stream import StreamEndedError, read_all, read_available, read_until
 
 
 class RunnerError(Exception):
@@ -56,25 +55,32 @@ class AsyncProcess(ABC):
 
     def complete(self, timeout: float | None = None) -> CompletedProcess[bytes]:
         self.stdin.close()
+        stdout = read_all(self.stdout)
+        stderr = read_all(self.stderr)
 
-        with self.stdout, self.stderr, ThreadPoolExecutor(max_workers=2) as executor:
-            stdout = executor.submit(self.stdout.read)
-            stderr = executor.submit(self.stderr.read)
+        try:
+            returncode = self.wait(timeout)
+        except BaseException:
+            self.kill()
+            self.wait()
+            raise
 
-            try:
-                returncode = self.wait(timeout)
-            except TimeoutExpired:
-                self.kill()
-                self.wait()
-                raise
-
-            return CompletedProcess(
-                self.command, returncode, stdout.result(), stderr.result()
-            )
+        return CompletedProcess(
+            self.command, returncode, stdout.result(), stderr.result()
+        )
 
     def kill_and_complete(self) -> CompletedProcess[bytes]:
         self.kill()
-        return self.complete()
+        returncode = self.wait()
+        self.stdin.close()
+
+        with self.stdout, self.stderr:
+            return CompletedProcess(
+                self.command,
+                returncode,
+                read_available(self.stdout),
+                read_available(self.stderr),
+            )
 
 
 def process_wait_until(

@@ -8,7 +8,9 @@ import tty
 from collections.abc import Callable, Generator
 from concurrent.futures import Future
 from contextlib import contextmanager, nullcontext
-from typing import IO
+from typing import IO, TypeVar
+
+T = TypeVar("T")
 
 
 class StreamEndedError(EOFError):
@@ -27,17 +29,30 @@ class StreamTimeoutError(TimeoutError):
         self.received = received
 
 
+def read_all(stream: IO[bytes]) -> Future[bytes]:
+    def read() -> bytes:
+        with stream:
+            return stream.read()
+
+    return _run_in_thread(read)
+
+
+def read_available(stream: IO[bytes]) -> bytes:
+    os.set_blocking(stream.fileno(), False)
+    return stream.read() or b""
+
+
 def read_until(
     stream: IO[bytes], expected: bytes, timeout: float | None = None
 ) -> bytes:
     received = bytearray()
 
-    def receive(data: bytes) -> bool:
-        received.extend(data)
-        return received.endswith(expected)
+    def read() -> None:
+        while not received.endswith(expected) and (data := stream.read(1)):
+            received.extend(data)
 
     try:
-        _read_in_thread(stream, receive).result(timeout)
+        _run_in_thread(read).result(timeout)
     except TimeoutError as error:
         assert timeout is not None
         raise StreamTimeoutError(expected, bytes(received), timeout) from error
@@ -123,19 +138,14 @@ def _forward_stdin(input: IO[bytes], escape: bytes | None, finished_fd: int) -> 
                 return
 
 
-def _read_in_thread(stream: IO[bytes], handle: Callable[[bytes], bool]) -> Future[None]:
-    future: Future[None] = Future()
+def _run_in_thread(read: Callable[[], T]) -> Future[T]:
+    future: Future[T] = Future()
 
-    def read() -> None:
+    def run() -> None:
         try:
-            data = stream.read(1)
-            while data and not handle(data):
-                data = stream.read(1)
+            future.set_result(read())
         except (OSError, ValueError) as error:
             future.set_exception(error)
-            return
 
-        future.set_result(None)
-
-    threading.Thread(target=read, daemon=True).start()
+    threading.Thread(target=run, daemon=True).start()
     return future
