@@ -1,5 +1,23 @@
 {
     "$defs": {
+        "Container": {
+            "additionalProperties": false,
+            "properties": {
+                "image": {
+                    "default": "susa:2",
+                    "description": "The image of the container, the default one is built if missing.",
+                    "title": "Image",
+                    "type": "string"
+                },
+                "privileged": {
+                    "default": true,
+                    "title": "Privileged",
+                    "type": "boolean"
+                }
+            },
+            "title": "Container",
+            "type": "object"
+        },
         "Disk": {
             "additionalProperties": false,
             "properties": {
@@ -597,6 +615,13 @@
             "title": "SSH",
             "type": "object"
         },
+        "susa__container__recipes__Recipe": {
+            "additionalProperties": {
+                "$ref": "#/$defs/Container"
+            },
+            "title": "Container",
+            "type": "object"
+        },
         "susa__libvirt__recipes__Recipe": {
             "additionalProperties": false,
             "properties": {
@@ -643,6 +668,10 @@
     "additionalProperties": false,
     "description": "Objects to create, by the section of their provider.",
     "properties": {
+        "container": {
+            "$ref": "#/$defs/susa__container__recipes__Recipe",
+            "default": null
+        },
         "libvirt": {
             "$ref": "#/$defs/susa__libvirt__recipes__Recipe",
             "default": null
