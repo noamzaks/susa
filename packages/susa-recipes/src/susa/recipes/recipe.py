@@ -52,9 +52,9 @@ class Recipe(Serializable):
         host = host or HOST.get()
 
         provider_classes = Recipe._providers()
+        sections = Recipe._sections(self.__getstate__())
         providers = {
-            name: provider_classes[name](section)
-            for name, section in self.sections.items()
+            name: provider_classes[name](section) for name, section in sections.items()
         }
         owners = {
             object_name: name

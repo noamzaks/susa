@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from typing import Self
 from xml.etree import ElementTree as ET
 
-from susa.libvirt._recipes.utilities import random_name
+from susa.libvirt.recipes._utilities import random_name
 
 
 class DomainModel:

@@ -10,7 +10,7 @@ dependencies = ["susa-core", "typing-extensions>=4.6.0"]
 susa-recipes = ["susa-recipes"]
 
 [project.entry-points."susa.recipes.providers"]
-libvirt = "susa.libvirt._recipes.provider:RecipeProvider"
+libvirt = "susa.libvirt.recipes._provider:RecipeProvider"
 
 [build-system]
 requires = ["uv_build>=0.11.7,<0.13.0"]
